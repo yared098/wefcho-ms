@@ -485,8 +485,7 @@ Package the `.app` into a `.dmg` with `create-dmg` or use **`flutter_distributor
 **Yades Dev**
 - 📱 **Phone / WhatsApp / Telegram:** +251 988 107 722
 - 📧 **Email:** yades.dev@gmail.com
-- 🐛 **Issues:** [github.com/your-org/wefcho-ms/issues](https://github.com/your-org/wefcho-ms/issues)
-
+- 🐛 **Issues:** [github.com/yared098/wefcho-ms/issues](https://github.com/yared098/wefcho-ms/issues)
 ---
 
 **Wefcho-MS** — *Your warehouse, your data, your rules.*
