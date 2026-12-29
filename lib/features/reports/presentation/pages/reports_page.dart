@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:wefcho_ms/features/reports/data/reports_repository.dart';
 
 import '../../../../core/di/service_locator.dart';
-// import '../data/reports_repository.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../data/reports_repository.dart';
 
 class ReportsPage extends StatefulWidget {
   const ReportsPage({super.key});
@@ -53,13 +53,14 @@ class _ReportsPageState extends State<ReportsPage> {
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Exported to $savedPath')),
+        SnackBar(content: Text(savedPath)),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final DateFormat dFmt = DateFormat('yyyy-MM-dd');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,23 +74,23 @@ class _ReportsPageState extends State<ReportsPage> {
               width: 260,
               child: DropdownButtonFormField<String>(
                 initialValue: _reportType,
-                decoration: const InputDecoration(labelText: 'Report Type'),
-                items: const <DropdownMenuItem<String>>[
+                decoration: InputDecoration(labelText: l10n.repType),
+                items: <DropdownMenuItem<String>>[
                   DropdownMenuItem<String>(
                     value: 'sales_summary',
-                    child: Text('Sales Summary'),
+                    child: Text(l10n.repSalesSummary),
                   ),
                   DropdownMenuItem<String>(
                     value: 'sales_by_product',
-                    child: Text('Sales by Product'),
+                    child: Text(l10n.repSalesByProduct),
                   ),
                   DropdownMenuItem<String>(
                     value: 'inventory_valuation',
-                    child: Text('Inventory & Valuation'),
+                    child: Text(l10n.repInventoryValuation),
                   ),
                   DropdownMenuItem<String>(
                     value: 'customer_credits',
-                    child: Text('Customer Credits'),
+                    child: Text(l10n.repCustomerCredits),
                   ),
                 ],
                 onChanged: (String? v) {
@@ -123,17 +124,17 @@ class _ReportsPageState extends State<ReportsPage> {
             FilledButton.tonalIcon(
               onPressed: () => _export('pdf'),
               icon: const Icon(Icons.picture_as_pdf_outlined),
-              label: const Text('Export PDF'),
+              label: Text(l10n.repExportPdf),
             ),
             FilledButton.tonalIcon(
               onPressed: () => _export('excel'),
               icon: const Icon(Icons.table_chart_outlined),
-              label: const Text('Export Excel'),
+              label: Text(l10n.repExportExcel),
             ),
             FilledButton.tonalIcon(
               onPressed: () => _export('csv'),
               icon: const Icon(Icons.description_outlined),
-              label: const Text('Export CSV'),
+              label: Text(l10n.repExportCsv),
             ),
           ],
         ),
@@ -142,7 +143,7 @@ class _ReportsPageState extends State<ReportsPage> {
           child: _loading || _report == null
               ? const Center(child: CircularProgressIndicator())
               : _report!.rows.isEmpty
-                  ? const Center(child: Text('No records for selected range'))
+                  ? Center(child: Text(l10n.repNoRecords))
                   : Card(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(16),
@@ -167,4 +168,3 @@ class _ReportsPageState extends State<ReportsPage> {
     );
   }
 }
-

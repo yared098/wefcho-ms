@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/localization/supported_locales.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../domain/entities/auth_entities.dart';
@@ -87,18 +88,7 @@ class _LoginPageState extends State<LoginPage> {
                     children: <Widget>[
                       Row(
                         children: <Widget>[
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              Icons.warehouse_rounded,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
+                          const AppLogo(size: 48, borderRadius: 12),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(

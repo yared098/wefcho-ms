@@ -6,6 +6,8 @@ import 'package:printing/printing.dart';
 import '../../../../core/constants/app_modules.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/export/pdf_receipt_service.dart';
+import '../../../../core/widgets/right_side_sheet.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../data/repositories/sales_repository.dart';
 import '../../domain/entities/sales_entities.dart';
@@ -41,9 +43,10 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
     }
   }
 
-  Future<void> _showPaymentDialog(CreditTransaction credit) async {
+  Future<void> _showPaymentSheet(CreditTransaction credit) async {
     final AuthState auth = context.read<AuthCubit>().state;
     if (auth is! AuthAuthenticated) return;
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
     final TextEditingController amountCtrl = TextEditingController(
       text: credit.outstandingBalance.toStringAsFixed(2),
@@ -52,108 +55,124 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
     String method = 'cash';
     String? error;
 
-    final PaymentRecord? recorded = await showDialog<PaymentRecord>(
+    final PaymentRecord? recorded = await showRightSideSheet<PaymentRecord>(
       context: context,
+      width: 440,
+      title: '${l10n.creditRecordPayment} - ${credit.customerName}',
       builder: (BuildContext ctx) {
         return StatefulBuilder(
-          builder: (BuildContext ctx, StateSetter setDialogState) {
-            return AlertDialog(
-              title: Text('Record Payment - ${credit.customerName}'),
-              content: SizedBox(
-                width: 420,
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        'Outstanding: ${credit.outstandingBalance.toStringAsFixed(2)} ${auth.settings.currencyCode}',
-                      ),
-                      const SizedBox(height: 12),
-                      if (error != null) ...<Widget>[
-                        Text(
-                          error!,
-                          style: TextStyle(
-                            color: Theme.of(ctx).colorScheme.error,
+          builder: (BuildContext ctx, StateSetter setSheetState) {
+            return Column(
+              children: <Widget>[
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Text(
+                            '${l10n.custOutstanding}: ${credit.outstandingBalance.toStringAsFixed(2)} ${auth.settings.currencyCode}',
+                            style: Theme.of(ctx).textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      TextFormField(
-                        controller: amountCtrl,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Payment Amount',
-                        ),
-                        validator: (String? v) {
-                          final double? val = double.tryParse(v ?? '');
-                          if (val == null || val <= 0) {
-                            return 'Enter a positive amount';
-                          }
-                          if (val > credit.outstandingBalance + 0.009) {
-                            return 'Cannot exceed outstanding balance';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
-                        initialValue: method,
-                        decoration: const InputDecoration(
-                          labelText: 'Payment Method',
-                        ),
-                        items: const <DropdownMenuItem<String>>[
-                          DropdownMenuItem<String>(
-                            value: 'cash',
-                            child: Text('Cash'),
+                          const SizedBox(height: 16),
+                          if (error != null) ...<Widget>[
+                            Text(
+                              error!,
+                              style: TextStyle(
+                                color: Theme.of(ctx).colorScheme.error,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          TextFormField(
+                            controller: amountCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: l10n.salesPaidAmount,
+                            ),
+                            validator: (String? v) {
+                              final double? val = double.tryParse(v ?? '');
+                              if (val == null || val <= 0) {
+                                return l10n.validationInvalidNumber;
+                              }
+                              if (val > credit.outstandingBalance + 0.009) {
+                                return l10n.validationInvalidNumber;
+                              }
+                              return null;
+                            },
                           ),
-                          DropdownMenuItem<String>(
-                            value: 'bank_transfer',
-                            child: Text('Bank Transfer'),
+                          const SizedBox(height: 16),
+                          DropdownButtonFormField<String>(
+                            initialValue: method,
+                            decoration: InputDecoration(
+                              labelText: l10n.salesPaymentMethod,
+                            ),
+                            items: <DropdownMenuItem<String>>[
+                              DropdownMenuItem<String>(
+                                value: 'cash',
+                                child: Text(l10n.salesCash),
+                              ),
+                              DropdownMenuItem<String>(
+                                value: 'bank_transfer',
+                                child: Text(l10n.salesBankTransfer),
+                              ),
+                              DropdownMenuItem<String>(
+                                value: 'other',
+                                child: Text(l10n.salesOther),
+                              ),
+                            ],
+                            onChanged: (String? v) {
+                              if (v != null) setSheetState(() => method = v);
+                            },
                           ),
-                          DropdownMenuItem<String>(
-                            value: 'other',
-                            child: Text('Other'),
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller: notesCtrl,
+                            maxLines: 2,
+                            decoration: InputDecoration(
+                              labelText: l10n.commonNotes,
+                            ),
                           ),
                         ],
-                        onChanged: (String? v) {
-                          if (v != null) setDialogState(() => method = v);
-                        },
                       ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: notesCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Notes (Optional)',
-                        ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: <Widget>[
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        child: Text(l10n.commonCancel),
+                      ),
+                      const SizedBox(width: 12),
+                      FilledButton(
+                        onPressed: () async {
+                          if (!formKey.currentState!.validate()) return;
+                          try {
+                            final PaymentRecord p =
+                                await _repo.recordCreditPayment(
+                              creditId: credit.id,
+                              amount: double.parse(amountCtrl.text),
+                              paymentMethod: method,
+                              notes: notesCtrl.text,
+                              actorUserId: auth.user.id,
+                            );
+                            if (ctx.mounted) Navigator.of(ctx).pop(p);
+                          } catch (e) {
+                            setSheetState(() => error = e.toString());
+                          }
+                        },
+                        child: Text(l10n.creditRecordPayment),
                       ),
                     ],
                   ),
-                ),
-              ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () async {
-                    if (!formKey.currentState!.validate()) return;
-                    try {
-                      final PaymentRecord p = await _repo.recordCreditPayment(
-                        creditId: credit.id,
-                        amount: double.parse(amountCtrl.text),
-                        paymentMethod: method,
-                        notes: notesCtrl.text,
-                        actorUserId: auth.user.id,
-                      );
-                      if (ctx.mounted) Navigator.of(ctx).pop(p);
-                    } catch (e) {
-                      setDialogState(() => error = e.toString());
-                    }
-                  },
-                  child: const Text('Record Payment'),
                 ),
               ],
             );
@@ -174,8 +193,24 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
     }
   }
 
+  String _localizeStatus(AppLocalizations l10n, String status) {
+    switch (status) {
+      case 'unpaid':
+        return l10n.creditUnpaid;
+      case 'partially_paid':
+        return l10n.creditPartiallyPaid;
+      case 'overdue':
+        return l10n.creditOverdue;
+      case 'paid':
+        return l10n.creditPaid;
+      default:
+        return status;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final AuthState auth = context.watch<AuthCubit>().state;
     final String currency =
         auth is AuthAuthenticated ? auth.settings.currencyCode : 'ETB';
@@ -192,22 +227,28 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
               width: 240,
               child: DropdownButtonFormField<String?>(
                 initialValue: _statusFilter,
-                decoration: const InputDecoration(labelText: 'Credit Status'),
-                items: const <DropdownMenuItem<String?>>[
-                  DropdownMenuItem<String?>(value: null, child: Text('All')),
+                decoration: InputDecoration(labelText: l10n.creditStatus),
+                items: <DropdownMenuItem<String?>>[
+                  DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text(l10n.commonAll),
+                  ),
                   DropdownMenuItem<String?>(
                     value: 'unpaid',
-                    child: Text('Unpaid'),
+                    child: Text(l10n.creditUnpaid),
                   ),
                   DropdownMenuItem<String?>(
                     value: 'partially_paid',
-                    child: Text('Partially Paid'),
+                    child: Text(l10n.creditPartiallyPaid),
                   ),
                   DropdownMenuItem<String?>(
                     value: 'overdue',
-                    child: Text('Overdue'),
+                    child: Text(l10n.creditOverdue),
                   ),
-                  DropdownMenuItem<String?>(value: 'paid', child: Text('Paid')),
+                  DropdownMenuItem<String?>(
+                    value: 'paid',
+                    child: Text(l10n.creditPaid),
+                  ),
                 ],
                 onChanged: (String? v) {
                   _statusFilter = v;
@@ -216,7 +257,11 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
               ),
             ),
             const Spacer(),
-            IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
+            IconButton(
+              onPressed: _load,
+              icon: const Icon(Icons.refresh),
+              tooltip: l10n.commonRefresh,
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -224,20 +269,24 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _credits.isEmpty
-                  ? const Center(child: Text('No credit transactions found'))
+                  ? Center(child: Text(l10n.creditNoCredits))
                   : Card(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(16),
                         child: DataTable(
                           columns: <DataColumn>[
-                            const DataColumn(label: Text('Customer')),
-                            const DataColumn(label: Text('Phone')),
-                            DataColumn(label: Text('Total ($currency)')),
-                            DataColumn(label: Text('Paid ($currency)')),
-                            DataColumn(label: Text('Balance ($currency)')),
-                            const DataColumn(label: Text('Due Date')),
-                            const DataColumn(label: Text('Status')),
-                            const DataColumn(label: Text('Action')),
+                            DataColumn(label: Text(l10n.navCustomers)),
+                            DataColumn(label: Text(l10n.custPhone)),
+                            DataColumn(label: Text('${l10n.commonTotal} ($currency)')),
+                            DataColumn(
+                              label: Text('${l10n.salesPaidAmount} ($currency)'),
+                            ),
+                            DataColumn(
+                              label: Text('${l10n.custOutstanding} ($currency)'),
+                            ),
+                            DataColumn(label: Text(l10n.creditDueDate)),
+                            DataColumn(label: Text(l10n.commonStatus)),
+                            DataColumn(label: Text(l10n.commonActions)),
                           ],
                           rows: _credits.map((CreditTransaction c) {
                             return DataRow(
@@ -259,7 +308,7 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
                                 DataCell(Text(fmt.format(c.dueDate))),
                                 DataCell(
                                   Chip(
-                                    label: Text(c.status.toUpperCase()),
+                                    label: Text(_localizeStatus(l10n, c.status)),
                                     visualDensity: VisualDensity.compact,
                                   ),
                                 ),
@@ -267,12 +316,12 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
                                   c.outstandingBalance > 0.009 && canPay
                                       ? FilledButton.tonalIcon(
                                           onPressed: () =>
-                                              _showPaymentDialog(c),
+                                              _showPaymentSheet(c),
                                           icon: const Icon(
                                             Icons.payments_outlined,
                                             size: 16,
                                           ),
-                                          label: const Text('Pay'),
+                                          label: Text(l10n.creditRecordPayment),
                                         )
                                       : const Text('-'),
                                 ),

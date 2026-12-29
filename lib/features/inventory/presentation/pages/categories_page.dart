@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_modules.dart';
 import '../../../../core/di/service_locator.dart';
+import '../../../../core/widgets/right_side_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../data/repositories/inventory_repository.dart';
@@ -45,7 +46,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
     }
   }
 
-  Future<void> _showCategoryDialog({ProductCategory? existing}) async {
+  Future<void> _showCategorySheet({ProductCategory? existing}) async {
     final AuthState auth = context.read<AuthCubit>().state;
     if (auth is! AuthAuthenticated) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -56,84 +57,94 @@ class _CategoriesPageState extends State<CategoriesPage> {
         TextEditingController(text: existing?.description ?? '');
     String? error;
 
-    final bool? saved = await showDialog<bool>(
+    final bool? saved = await showRightSideSheet<bool>(
       context: context,
+      width: 440,
+      title: existing == null
+          ? '${l10n.commonAdd} ${l10n.navCategories}'
+          : '${l10n.commonEdit} ${l10n.navCategories}',
       builder: (BuildContext ctx) {
         return StatefulBuilder(
-          builder: (BuildContext ctx, StateSetter setDialogState) {
-            return AlertDialog(
-              title: Text(
-                existing == null
-                    ? '${l10n.commonAdd} ${l10n.navCategories}'
-                    : '${l10n.commonEdit} ${l10n.navCategories}',
-              ),
-              content: SizedBox(
-                width: 400,
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      if (error != null) ...<Widget>[
-                        Text(
-                          error!,
-                          style: TextStyle(
-                            color: Theme.of(ctx).colorScheme.error,
+          builder: (BuildContext ctx, StateSetter setSheetState) {
+            return Column(
+              children: <Widget>[
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          if (error != null) ...<Widget>[
+                            Text(
+                              error!,
+                              style: TextStyle(
+                                color: Theme.of(ctx).colorScheme.error,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          TextFormField(
+                            controller: nameCtrl,
+                            decoration: InputDecoration(
+                              labelText: l10n.navCategories,
+                            ),
+                            validator: (String? v) =>
+                                (v == null || v.trim().isEmpty)
+                                    ? l10n.validationRequired
+                                    : null,
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      TextFormField(
-                        controller: nameCtrl,
-                        decoration: InputDecoration(
-                          labelText: l10n.navCategories,
-                        ),
-                        validator: (String? v) =>
-                            (v == null || v.trim().isEmpty)
-                                ? l10n.validationRequired
-                                : null,
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller: descCtrl,
+                            maxLines: 3,
+                            decoration: InputDecoration(
+                              labelText: l10n.commonDescription,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: descCtrl,
-                        maxLines: 2,
-                        decoration: const InputDecoration(
-                          labelText: 'Description',
-                        ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: <Widget>[
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(false),
+                        child: Text(l10n.commonCancel),
+                      ),
+                      const SizedBox(width: 12),
+                      FilledButton(
+                        onPressed: () async {
+                          if (!formKey.currentState!.validate()) return;
+                          try {
+                            if (existing == null) {
+                              await _repo.createCategory(
+                                name: nameCtrl.text,
+                                description: descCtrl.text,
+                                actorUserId: auth.user.id,
+                              );
+                            } else {
+                              await _repo.updateCategory(
+                                id: existing.id,
+                                name: nameCtrl.text,
+                                description: descCtrl.text,
+                                actorUserId: auth.user.id,
+                              );
+                            }
+                            if (ctx.mounted) Navigator.of(ctx).pop(true);
+                          } catch (e) {
+                            setSheetState(() => error = e.toString());
+                          }
+                        },
+                        child: Text(l10n.commonSave),
                       ),
                     ],
                   ),
-                ),
-              ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(false),
-                  child: Text(l10n.commonCancel),
-                ),
-                FilledButton(
-                  onPressed: () async {
-                    if (!formKey.currentState!.validate()) return;
-                    try {
-                      if (existing == null) {
-                        await _repo.createCategory(
-                          name: nameCtrl.text,
-                          description: descCtrl.text,
-                          actorUserId: auth.user.id,
-                        );
-                      } else {
-                        await _repo.updateCategory(
-                          id: existing.id,
-                          name: nameCtrl.text,
-                          description: descCtrl.text,
-                          actorUserId: auth.user.id,
-                        );
-                      }
-                      if (ctx.mounted) Navigator.of(ctx).pop(true);
-                    } catch (e) {
-                      setDialogState(() => error = e.toString());
-                    }
-                  },
-                  child: Text(l10n.commonSave),
                 ),
               ],
             );
@@ -153,7 +164,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         title: Text(l10n.commonDelete),
-        content: Text('Delete category "${cat.name}"?'),
+        content: Text('${l10n.commonDelete} "${cat.name}"?'),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -202,7 +213,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
             const Spacer(),
             if (canCreate)
               FilledButton.icon(
-                onPressed: () => _showCategoryDialog(),
+                onPressed: () => _showCategorySheet(),
                 icon: const Icon(Icons.add),
                 label: Text('${l10n.commonAdd} ${l10n.navCategories}'),
               ),
@@ -213,14 +224,14 @@ class _CategoriesPageState extends State<CategoriesPage> {
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _categories.isEmpty
-                  ? Center(child: Text('No categories found'))
+                  ? Center(child: Text(l10n.prodNoCategories))
                   : Card(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(16),
                         child: DataTable(
                           columns: <DataColumn>[
                             DataColumn(label: Text(l10n.navCategories)),
-                            const DataColumn(label: Text('Description')),
+                            DataColumn(label: Text(l10n.commonDescription)),
                             DataColumn(label: Text(l10n.commonActions)),
                           ],
                           rows: _categories.map((ProductCategory c) {
@@ -239,7 +250,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
                                             size: 20,
                                           ),
                                           onPressed: () =>
-                                              _showCategoryDialog(existing: c),
+                                              _showCategorySheet(existing: c),
                                         ),
                                       if (canDelete)
                                         IconButton(

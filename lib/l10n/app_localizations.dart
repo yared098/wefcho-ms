@@ -356,6 +356,54 @@ abstract class AppLocalizations {
   /// **'No'**
   String get commonNo;
 
+  /// No description provided for @commonRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get commonRefresh;
+
+  /// No description provided for @commonAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get commonAll;
+
+  /// No description provided for @commonNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get commonNotes;
+
+  /// No description provided for @commonDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get commonDescription;
+
+  /// No description provided for @commonStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get commonStatus;
+
+  /// No description provided for @commonDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get commonDate;
+
+  /// No description provided for @commonTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get commonTotal;
+
+  /// No description provided for @commonDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get commonDetails;
+
   /// No description provided for @validationRequired.
   ///
   /// In en, this message translates to:
@@ -367,6 +415,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a valid phone number'**
   String get validationPhone;
+
+  /// No description provided for @validationInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number'**
+  String get validationInvalidNumber;
 
   /// No description provided for @validationMinLength.
   ///
@@ -577,6 +631,726 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Details'**
   String get auditDetails;
+
+  /// No description provided for @dashRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Dashboard'**
+  String get dashRefresh;
+
+  /// No description provided for @dashRegisteredProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered Products'**
+  String get dashRegisteredProducts;
+
+  /// No description provided for @dashTotalStockQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Stock Qty'**
+  String get dashTotalStockQty;
+
+  /// No description provided for @dashLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock'**
+  String get dashLowStock;
+
+  /// No description provided for @dashOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of Stock'**
+  String get dashOutOfStock;
+
+  /// No description provided for @dashSalesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Today'**
+  String get dashSalesToday;
+
+  /// No description provided for @dashSalesMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales This Month'**
+  String get dashSalesMonth;
+
+  /// No description provided for @dashTotalRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Revenue'**
+  String get dashTotalRevenue;
+
+  /// No description provided for @dashOutstandingCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding Credit'**
+  String get dashOutstandingCredit;
+
+  /// No description provided for @dashPaymentsCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments Collected'**
+  String get dashPaymentsCollected;
+
+  /// No description provided for @dashDailySalesChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Sales'**
+  String get dashDailySalesChart;
+
+  /// No description provided for @dashTopProductsChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Product Sales'**
+  String get dashTopProductsChart;
+
+  /// No description provided for @dashRecentSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Sales'**
+  String get dashRecentSales;
+
+  /// No description provided for @dashRecentMovements.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Stock Movements'**
+  String get dashRecentMovements;
+
+  /// No description provided for @dashUpcomingDeadlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Payment Deadlines'**
+  String get dashUpcomingDeadlines;
+
+  /// No description provided for @dashNoSalesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales data yet'**
+  String get dashNoSalesYet;
+
+  /// No description provided for @dashNoProductSales.
+  ///
+  /// In en, this message translates to:
+  /// **'No product sales yet'**
+  String get dashNoProductSales;
+
+  /// No description provided for @dashNoRecentSales.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent sales'**
+  String get dashNoRecentSales;
+
+  /// No description provided for @dashNoMovements.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock movements'**
+  String get dashNoMovements;
+
+  /// No description provided for @dashNoDeadlines.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending credit deadlines'**
+  String get dashNoDeadlines;
+
+  /// No description provided for @prodName.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Name'**
+  String get prodName;
+
+  /// No description provided for @prodSku.
+  ///
+  /// In en, this message translates to:
+  /// **'SKU / Code'**
+  String get prodSku;
+
+  /// No description provided for @prodBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode (Optional)'**
+  String get prodBarcode;
+
+  /// No description provided for @prodUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get prodUnit;
+
+  /// No description provided for @prodPurchasePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Price'**
+  String get prodPurchasePrice;
+
+  /// No description provided for @prodSellingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling Price'**
+  String get prodSellingPrice;
+
+  /// No description provided for @prodMinStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Min Stock Level'**
+  String get prodMinStock;
+
+  /// No description provided for @prodInitialQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial Qty'**
+  String get prodInitialQty;
+
+  /// No description provided for @prodStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get prodStock;
+
+  /// No description provided for @prodSelectImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Image'**
+  String get prodSelectImage;
+
+  /// No description provided for @prodRemoveImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get prodRemoveImage;
+
+  /// No description provided for @prodShowArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Archived'**
+  String get prodShowArchived;
+
+  /// No description provided for @prodArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get prodArchived;
+
+  /// No description provided for @prodUncategorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncategorized'**
+  String get prodUncategorized;
+
+  /// No description provided for @prodAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All Categories'**
+  String get prodAllCategories;
+
+  /// No description provided for @prodNoProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No products found'**
+  String get prodNoProducts;
+
+  /// No description provided for @prodNoCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories found'**
+  String get prodNoCategories;
+
+  /// No description provided for @prodArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive Product'**
+  String get prodArchiveTitle;
+
+  /// No description provided for @prodDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Product'**
+  String get prodDeleteTitle;
+
+  /// No description provided for @whActiveProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Products'**
+  String get whActiveProducts;
+
+  /// No description provided for @whTotalUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Units'**
+  String get whTotalUnits;
+
+  /// No description provided for @whCostValuation.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost Valuation'**
+  String get whCostValuation;
+
+  /// No description provided for @whRetailValuation.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail Valuation'**
+  String get whRetailValuation;
+
+  /// No description provided for @whLowStockAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock Alerts'**
+  String get whLowStockAlerts;
+
+  /// No description provided for @whOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of Stock'**
+  String get whOutOfStock;
+
+  /// No description provided for @whStockAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Alerts'**
+  String get whStockAlerts;
+
+  /// No description provided for @whStockLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse Stock Levels'**
+  String get whStockLevels;
+
+  /// No description provided for @whStockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Stock (Stock In)'**
+  String get whStockIn;
+
+  /// No description provided for @whStockOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Stock (Stock Out)'**
+  String get whStockOut;
+
+  /// No description provided for @whReconciliation.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Count / Reconciliation'**
+  String get whReconciliation;
+
+  /// No description provided for @whMovementType.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement Type'**
+  String get whMovementType;
+
+  /// No description provided for @whQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get whQuantity;
+
+  /// No description provided for @whCountedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted New Quantity'**
+  String get whCountedQty;
+
+  /// No description provided for @whReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason / Notes'**
+  String get whReason;
+
+  /// No description provided for @whIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get whIn;
+
+  /// No description provided for @whOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get whOut;
+
+  /// No description provided for @whCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get whCount;
+
+  /// No description provided for @salesNewSale.
+  ///
+  /// In en, this message translates to:
+  /// **'New Sale'**
+  String get salesNewSale;
+
+  /// No description provided for @salesHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales History'**
+  String get salesHistory;
+
+  /// No description provided for @salesCurrentSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Sale'**
+  String get salesCurrentSale;
+
+  /// No description provided for @salesSelectProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Select products to add'**
+  String get salesSelectProducts;
+
+  /// No description provided for @salesWalkInCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in Customer'**
+  String get salesWalkInCustomer;
+
+  /// No description provided for @salesCustomerRequiredCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer (Required for credit)'**
+  String get salesCustomerRequiredCredit;
+
+  /// No description provided for @salesDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get salesDiscount;
+
+  /// No description provided for @salesPaidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid Amount'**
+  String get salesPaidAmount;
+
+  /// No description provided for @salesPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get salesPaymentMethod;
+
+  /// No description provided for @salesCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get salesCash;
+
+  /// No description provided for @salesBankTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank Transfer'**
+  String get salesBankTransfer;
+
+  /// No description provided for @salesOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get salesOther;
+
+  /// No description provided for @salesCreditReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Reason'**
+  String get salesCreditReason;
+
+  /// No description provided for @salesCompleteSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Sale'**
+  String get salesCompleteSale;
+
+  /// No description provided for @salesNoSales.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales recorded'**
+  String get salesNoSales;
+
+  /// No description provided for @salesReceiptNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt #'**
+  String get salesReceiptNumber;
+
+  /// No description provided for @custRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Customer'**
+  String get custRegister;
+
+  /// No description provided for @custEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Customer'**
+  String get custEdit;
+
+  /// No description provided for @custPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get custPhone;
+
+  /// No description provided for @custAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (Optional)'**
+  String get custAddress;
+
+  /// No description provided for @custOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get custOutstanding;
+
+  /// No description provided for @custViewProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View Profile'**
+  String get custViewProfile;
+
+  /// No description provided for @custNoCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers registered'**
+  String get custNoCustomers;
+
+  /// No description provided for @custPrintStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Print Statement'**
+  String get custPrintStatement;
+
+  /// No description provided for @custPurchasesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get custPurchasesTab;
+
+  /// No description provided for @custCreditsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get custCreditsTab;
+
+  /// No description provided for @custPaymentsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get custPaymentsTab;
+
+  /// No description provided for @creditStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Status'**
+  String get creditStatus;
+
+  /// No description provided for @creditUnpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get creditUnpaid;
+
+  /// No description provided for @creditPartiallyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially Paid'**
+  String get creditPartiallyPaid;
+
+  /// No description provided for @creditOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get creditOverdue;
+
+  /// No description provided for @creditPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get creditPaid;
+
+  /// No description provided for @creditDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due Date'**
+  String get creditDueDate;
+
+  /// No description provided for @creditRecordPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Payment'**
+  String get creditRecordPayment;
+
+  /// No description provided for @creditNoCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'No credit transactions found'**
+  String get creditNoCredits;
+
+  /// No description provided for @payRecordedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded By'**
+  String get payRecordedBy;
+
+  /// No description provided for @payReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get payReceipt;
+
+  /// No description provided for @payNoPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments recorded'**
+  String get payNoPayments;
+
+  /// No description provided for @repType.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Type'**
+  String get repType;
+
+  /// No description provided for @repSalesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Summary'**
+  String get repSalesSummary;
+
+  /// No description provided for @repSalesByProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by Product'**
+  String get repSalesByProduct;
+
+  /// No description provided for @repInventoryValuation.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory & Valuation'**
+  String get repInventoryValuation;
+
+  /// No description provided for @repCustomerCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Credits'**
+  String get repCustomerCredits;
+
+  /// No description provided for @repExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get repExportPdf;
+
+  /// No description provided for @repExportExcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Excel'**
+  String get repExportExcel;
+
+  /// No description provided for @repExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get repExportCsv;
+
+  /// No description provided for @repNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'No records for selected range'**
+  String get repNoRecords;
+
+  /// No description provided for @notifCheckReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Reminders & Alerts'**
+  String get notifCheckReminders;
+
+  /// No description provided for @notifMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark All Read'**
+  String get notifMarkAllRead;
+
+  /// No description provided for @notifCopyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Reminder Message'**
+  String get notifCopyMessage;
+
+  /// No description provided for @notifCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder message copied'**
+  String get notifCopied;
+
+  /// No description provided for @notifMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as Read'**
+  String get notifMarkRead;
+
+  /// No description provided for @notifEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications'**
+  String get notifEmpty;
+
+  /// No description provided for @setBusinessConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Business & Warehouse Configuration'**
+  String get setBusinessConfig;
+
+  /// No description provided for @setReminderDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Days Before Due'**
+  String get setReminderDays;
+
+  /// No description provided for @setAllowNegativeStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Negative Stock on Sales'**
+  String get setAllowNegativeStock;
+
+  /// No description provided for @setAutoBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Automatic Backups'**
+  String get setAutoBackup;
+
+  /// No description provided for @setSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved'**
+  String get setSaved;
+
+  /// No description provided for @setBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Database Backup & Restore'**
+  String get setBackupTitle;
+
+  /// No description provided for @setNoBackupYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup created yet'**
+  String get setNoBackupYet;
+
+  /// No description provided for @setCreateBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Backup'**
+  String get setCreateBackup;
+
+  /// No description provided for @setExportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Backup to Folder'**
+  String get setExportBackup;
+
+  /// No description provided for @setRestoreBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from Backup'**
+  String get setRestoreBackup;
 }
 
 class _AppLocalizationsDelegate

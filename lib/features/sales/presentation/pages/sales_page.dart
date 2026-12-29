@@ -6,6 +6,7 @@ import 'package:printing/printing.dart';
 import '../../../../core/constants/app_modules.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/export/pdf_receipt_service.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../../inventory/data/repositories/inventory_repository.dart';
 import '../../../inventory/domain/entities/inventory_entities.dart';
@@ -30,7 +31,6 @@ class _SalesPageState extends State<SalesPage>
   List<Customer> _customers = <Customer>[];
   List<SaleRecord> _sales = <SaleRecord>[];
 
-  // POS Cart state
   final TextEditingController _productSearchCtrl = TextEditingController();
   final TextEditingController _historySearchCtrl = TextEditingController();
   final TextEditingController _discountCtrl = TextEditingController(text: '0');
@@ -142,7 +142,7 @@ class _SalesPageState extends State<SalesPage>
         await _load();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Sale completed: ${sale.receiptNumber}')),
+            SnackBar(content: Text(sale.receiptNumber)),
           );
           final bytes = await PdfReceiptService.buildSaleReceipt(
             settings: auth.settings,
@@ -164,6 +164,7 @@ class _SalesPageState extends State<SalesPage>
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final AuthState auth = context.watch<AuthCubit>().state;
     final bool canCreate =
         auth is AuthAuthenticated && auth.canCreate(AppModules.sales);
@@ -175,9 +176,15 @@ class _SalesPageState extends State<SalesPage>
         TabBar(
           controller: _tabController,
           isScrollable: true,
-          tabs: const <Tab>[
-            Tab(icon: Icon(Icons.add_shopping_cart), text: 'New Sale'),
-            Tab(icon: Icon(Icons.receipt_long_outlined), text: 'Sales History'),
+          tabs: <Tab>[
+            Tab(
+              icon: const Icon(Icons.add_shopping_cart),
+              text: l10n.salesNewSale,
+            ),
+            Tab(
+              icon: const Icon(Icons.receipt_long_outlined),
+              text: l10n.salesHistory,
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -187,8 +194,8 @@ class _SalesPageState extends State<SalesPage>
               : TabBarView(
                   controller: _tabController,
                   children: <Widget>[
-                    _buildPosTab(currency, canCreate),
-                    _buildHistoryTab(currency, auth),
+                    _buildPosTab(l10n, currency, canCreate),
+                    _buildHistoryTab(l10n, currency, auth),
                   ],
                 ),
         ),
@@ -196,7 +203,7 @@ class _SalesPageState extends State<SalesPage>
     );
   }
 
-  Widget _buildPosTab(String currency, bool canCreate) {
+  Widget _buildPosTab(AppLocalizations l10n, String currency, bool canCreate) {
     final String q = _productSearchCtrl.text.trim().toLowerCase();
     final List<Product> filtered = _products.where((Product p) {
       if (q.isEmpty) return true;
@@ -219,9 +226,9 @@ class _SalesPageState extends State<SalesPage>
                 children: <Widget>[
                   TextField(
                     controller: _productSearchCtrl,
-                    decoration: const InputDecoration(
-                      hintText: 'Search products by name or SKU',
-                      prefixIcon: Icon(Icons.search),
+                    decoration: InputDecoration(
+                      hintText: l10n.commonSearch,
+                      prefixIcon: const Icon(Icons.search),
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -235,7 +242,7 @@ class _SalesPageState extends State<SalesPage>
                         return ListTile(
                           title: Text(p.name),
                           subtitle: Text(
-                            'SKU: ${p.sku} • Stock: ${p.currentQuantity} ${p.unit}',
+                            '${l10n.prodSku}: ${p.sku} • ${l10n.prodStock}: ${p.currentQuantity} ${p.unit}',
                           ),
                           trailing: FilledButton.tonal(
                             onPressed:
@@ -263,7 +270,7 @@ class _SalesPageState extends State<SalesPage>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Text(
-                    'Current Sale (${_cart.length} items)',
+                    '${l10n.salesCurrentSale} (${_cart.length})',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -271,7 +278,7 @@ class _SalesPageState extends State<SalesPage>
                   const SizedBox(height: 8),
                   Expanded(
                     child: _cart.isEmpty
-                        ? const Center(child: Text('Select products to add'))
+                        ? Center(child: Text(l10n.salesSelectProducts))
                         : ListView.builder(
                             itemCount: _cart.length,
                             itemBuilder: (_, int i) {
@@ -337,13 +344,13 @@ class _SalesPageState extends State<SalesPage>
                   const Divider(),
                   DropdownButtonFormField<int?>(
                     initialValue: _selectedCustomerId,
-                    decoration: const InputDecoration(
-                      labelText: 'Customer (Required for credit)',
+                    decoration: InputDecoration(
+                      labelText: l10n.salesCustomerRequiredCredit,
                     ),
                     items: <DropdownMenuItem<int?>>[
-                      const DropdownMenuItem<int?>(
+                      DropdownMenuItem<int?>(
                         value: null,
-                        child: Text('Walk-in Customer'),
+                        child: Text(l10n.salesWalkInCustomer),
                       ),
                       ..._customers.map(
                         (Customer c) => DropdownMenuItem<int?>(
@@ -363,7 +370,7 @@ class _SalesPageState extends State<SalesPage>
                           controller: _discountCtrl,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
-                            labelText: 'Discount ($currency)',
+                            labelText: '${l10n.salesDiscount} ($currency)',
                           ),
                           onChanged: (_) => setState(() {
                             _paidCtrl.text = _total.toStringAsFixed(2);
@@ -376,7 +383,7 @@ class _SalesPageState extends State<SalesPage>
                           controller: _paidCtrl,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
-                            labelText: 'Paid Amount ($currency)',
+                            labelText: '${l10n.salesPaidAmount} ($currency)',
                           ),
                           onChanged: (_) => setState(() {}),
                         ),
@@ -386,21 +393,21 @@ class _SalesPageState extends State<SalesPage>
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: _paymentMethod,
-                    decoration: const InputDecoration(
-                      labelText: 'Payment Method',
+                    decoration: InputDecoration(
+                      labelText: l10n.salesPaymentMethod,
                     ),
-                    items: const <DropdownMenuItem<String>>[
+                    items: <DropdownMenuItem<String>>[
                       DropdownMenuItem<String>(
                         value: 'cash',
-                        child: Text('Cash'),
+                        child: Text(l10n.salesCash),
                       ),
                       DropdownMenuItem<String>(
                         value: 'bank_transfer',
-                        child: Text('Bank Transfer'),
+                        child: Text(l10n.salesBankTransfer),
                       ),
                       DropdownMenuItem<String>(
                         value: 'other',
-                        child: Text('Other'),
+                        child: Text(l10n.salesOther),
                       ),
                     ],
                     onChanged: (String? v) {
@@ -414,8 +421,8 @@ class _SalesPageState extends State<SalesPage>
                         Expanded(
                           child: TextField(
                             controller: _creditReasonCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'Credit Reason',
+                            decoration: InputDecoration(
+                              labelText: l10n.salesCreditReason,
                             ),
                           ),
                         ),
@@ -435,7 +442,7 @@ class _SalesPageState extends State<SalesPage>
                           },
                           icon: const Icon(Icons.calendar_today, size: 16),
                           label: Text(
-                            'Due: ${DateFormat('yyyy-MM-dd').format(_dueDate)}',
+                            '${l10n.creditDueDate}: ${DateFormat('yyyy-MM-dd').format(_dueDate)}',
                           ),
                         ),
                       ],
@@ -443,7 +450,7 @@ class _SalesPageState extends State<SalesPage>
                   ],
                   const SizedBox(height: 12),
                   Text(
-                    'Total: ${_total.toStringAsFixed(2)} $currency',
+                    '${l10n.commonTotal}: ${_total.toStringAsFixed(2)} $currency',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -456,9 +463,9 @@ class _SalesPageState extends State<SalesPage>
                             ? _completeSale
                             : null,
                     icon: const Icon(Icons.check_circle_outline),
-                    label: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Text('Complete Sale'),
+                    label: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(l10n.salesCompleteSale),
                     ),
                   ),
                 ],
@@ -470,7 +477,11 @@ class _SalesPageState extends State<SalesPage>
     );
   }
 
-  Widget _buildHistoryTab(String currency, AuthState auth) {
+  Widget _buildHistoryTab(
+    AppLocalizations l10n,
+    String currency,
+    AuthState auth,
+  ) {
     final DateFormat fmt = DateFormat('yyyy-MM-dd HH:mm');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -481,40 +492,48 @@ class _SalesPageState extends State<SalesPage>
               width: 320,
               child: TextField(
                 controller: _historySearchCtrl,
-                decoration: const InputDecoration(
-                  hintText: 'Search by receipt # or customer',
-                  prefixIcon: Icon(Icons.search),
+                decoration: InputDecoration(
+                  hintText: l10n.commonSearch,
+                  prefixIcon: const Icon(Icons.search),
                 ),
                 onChanged: (_) => _load(),
               ),
             ),
             const Spacer(),
-            IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
+            IconButton(
+              onPressed: _load,
+              icon: const Icon(Icons.refresh),
+              tooltip: l10n.commonRefresh,
+            ),
           ],
         ),
         const SizedBox(height: 12),
         Expanded(
           child: _sales.isEmpty
-              ? const Center(child: Text('No sales recorded'))
+              ? Center(child: Text(l10n.salesNoSales))
               : Card(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(16),
                     child: DataTable(
                       columns: <DataColumn>[
-                        const DataColumn(label: Text('Receipt #')),
-                        const DataColumn(label: Text('Date')),
-                        const DataColumn(label: Text('Customer')),
-                        DataColumn(label: Text('Total ($currency)')),
-                        DataColumn(label: Text('Paid ($currency)')),
-                        const DataColumn(label: Text('Status')),
-                        const DataColumn(label: Text('Receipt')),
+                        DataColumn(label: Text(l10n.salesReceiptNumber)),
+                        DataColumn(label: Text(l10n.commonDate)),
+                        DataColumn(label: Text(l10n.navCustomers)),
+                        DataColumn(label: Text('${l10n.commonTotal} ($currency)')),
+                        DataColumn(
+                          label: Text('${l10n.salesPaidAmount} ($currency)'),
+                        ),
+                        DataColumn(label: Text(l10n.commonStatus)),
+                        DataColumn(label: Text(l10n.payReceipt)),
                       ],
                       rows: _sales.map((SaleRecord s) {
                         return DataRow(
                           cells: <DataCell>[
                             DataCell(Text(s.receiptNumber)),
                             DataCell(Text(fmt.format(s.saleDate))),
-                            DataCell(Text(s.customerName ?? 'Walk-in')),
+                            DataCell(
+                              Text(s.customerName ?? l10n.salesWalkInCustomer),
+                            ),
                             DataCell(Text(s.totalAmount.toStringAsFixed(2))),
                             DataCell(Text(s.paidAmount.toStringAsFixed(2))),
                             DataCell(Text(s.paymentStatus.toUpperCase())),

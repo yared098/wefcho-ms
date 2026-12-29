@@ -26,10 +26,9 @@ void main() {
 
     final Directory tempDir =
         await Directory.systemTemp.createTemp('wefcho_inv_test');
-    // AppStoragePaths is only used for image copying; test repo directly.
     final InventoryRepository repo = InventoryRepository(
       db,
-      await AppStoragePaths.initialize(),
+      await AppStoragePaths.forDirectory(tempDir),
     );
 
     final ProductCategory cat = await repo.createCategory(

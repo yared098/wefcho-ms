@@ -7,7 +7,7 @@ import 'package:wefcho_ms/features/inventory/domain/entities/inventory_entities.
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/storage/app_storage_paths.dart';
-// import '../domain/entities/inventory_entities.dart';
+// import '../../domain/entities/inventory_entities.dart';
 
 class InventoryException implements Exception {
   InventoryException(this.message);

@@ -22,6 +22,10 @@ class AppStoragePaths {
   static Future<AppStoragePaths> initialize() async {
     final Directory appSupportDir = await getApplicationSupportDirectory();
     final Directory root = Directory(p.join(appSupportDir.path, 'wefcho_ms'));
+    return forDirectory(root);
+  }
+
+  static Future<AppStoragePaths> forDirectory(Directory root) async {
     final AppStoragePaths paths = AppStoragePaths._(root);
 
     await paths.databaseDir.create(recursive: true);

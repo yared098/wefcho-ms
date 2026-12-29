@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/constants/app_modules.dart';
 import '../../../../core/di/service_locator.dart';
+import '../../../../core/widgets/right_side_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../data/repositories/inventory_repository.dart';
@@ -40,7 +41,7 @@ class _WarehousePageState extends State<WarehousePage> {
     }
   }
 
-  Future<void> _showStockDialog(Product product, String initialType) async {
+  Future<void> _showStockSheet(Product product, String initialType) async {
     final AuthState auth = context.read<AuthCubit>().state;
     if (auth is! AuthAuthenticated) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -55,115 +56,128 @@ class _WarehousePageState extends State<WarehousePage> {
     final TextEditingController reasonCtrl = TextEditingController();
     String? error;
 
-    final bool? saved = await showDialog<bool>(
+    final bool? saved = await showRightSideSheet<bool>(
       context: context,
+      width: 460,
+      title: '${product.name} (${product.currentQuantity} ${product.unit})',
       builder: (BuildContext ctx) {
         return StatefulBuilder(
-          builder: (BuildContext ctx, StateSetter setDialogState) {
+          builder: (BuildContext ctx, StateSetter setSheetState) {
             final bool isReconcile = movementType == 'reconciliation';
-            return AlertDialog(
-              title: Text('${product.name} (${product.currentQuantity} ${product.unit})'),
-              content: SizedBox(
-                width: 440,
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      if (error != null) ...<Widget>[
-                        Text(
-                          error!,
-                          style: TextStyle(
-                            color: Theme.of(ctx).colorScheme.error,
+            return Column(
+              children: <Widget>[
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          if (error != null) ...<Widget>[
+                            Text(
+                              error!,
+                              style: TextStyle(
+                                color: Theme.of(ctx).colorScheme.error,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          DropdownButtonFormField<String>(
+                            initialValue: movementType,
+                            decoration: InputDecoration(
+                              labelText: l10n.whMovementType,
+                            ),
+                            items: <DropdownMenuItem<String>>[
+                              DropdownMenuItem<String>(
+                                value: 'stock_in',
+                                child: Text(l10n.whStockIn),
+                              ),
+                              DropdownMenuItem<String>(
+                                value: 'stock_out',
+                                child: Text(l10n.whStockOut),
+                              ),
+                              DropdownMenuItem<String>(
+                                value: 'reconciliation',
+                                child: Text(l10n.whReconciliation),
+                              ),
+                            ],
+                            onChanged: (String? v) {
+                              if (v != null) {
+                                setSheetState(() => movementType = v);
+                              }
+                            },
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      DropdownButtonFormField<String>(
-                        initialValue: movementType,
-                        decoration: const InputDecoration(
-                          labelText: 'Movement Type',
-                        ),
-                        items: const <DropdownMenuItem<String>>[
-                          DropdownMenuItem<String>(
-                            value: 'stock_in',
-                            child: Text('Add Stock (Stock In)'),
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller: qtyCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: isReconcile
+                                  ? '${l10n.whCountedQty} (${product.unit})'
+                                  : '${l10n.whQuantity} (${product.unit})',
+                            ),
+                            validator: (String? v) {
+                              final double? parsed = double.tryParse(v ?? '');
+                              if (parsed == null || parsed < 0) {
+                                return l10n.validationInvalidNumber;
+                              }
+                              if (!isReconcile && parsed == 0) {
+                                return l10n.validationInvalidNumber;
+                              }
+                              return null;
+                            },
                           ),
-                          DropdownMenuItem<String>(
-                            value: 'stock_out',
-                            child: Text('Remove Stock (Stock Out)'),
-                          ),
-                          DropdownMenuItem<String>(
-                            value: 'reconciliation',
-                            child: Text('Stock Count / Reconciliation'),
+                          const SizedBox(height: 16),
+                          TextFormField(
+                            controller: reasonCtrl,
+                            decoration: InputDecoration(
+                              labelText: l10n.whReason,
+                            ),
+                            validator: (String? v) =>
+                                (v == null || v.trim().isEmpty)
+                                    ? l10n.validationRequired
+                                    : null,
                           ),
                         ],
-                        onChanged: (String? v) {
-                          if (v != null) {
-                            setDialogState(() => movementType = v);
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: <Widget>[
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(false),
+                        child: Text(l10n.commonCancel),
+                      ),
+                      const SizedBox(width: 12),
+                      FilledButton(
+                        onPressed: () async {
+                          if (!formKey.currentState!.validate()) return;
+                          final double val = double.parse(qtyCtrl.text);
+                          try {
+                            await _repo.recordStockMovement(
+                              productId: product.id,
+                              movementType: movementType,
+                              deltaQuantity: isReconcile ? null : val,
+                              targetNewQuantity: isReconcile ? val : null,
+                              reason: reasonCtrl.text,
+                              actorUserId: auth.user.id,
+                              allowNegativeStock:
+                                  auth.settings.allowNegativeStock,
+                            );
+                            if (ctx.mounted) Navigator.of(ctx).pop(true);
+                          } catch (e) {
+                            setSheetState(() => error = e.toString());
                           }
                         },
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: qtyCtrl,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: isReconcile
-                              ? 'Counted New Quantity (${product.unit})'
-                              : 'Quantity (${product.unit})',
-                        ),
-                        validator: (String? v) {
-                          final double? parsed = double.tryParse(v ?? '');
-                          if (parsed == null || parsed < 0) {
-                            return 'Enter a valid non-negative number';
-                          }
-                          if (!isReconcile && parsed == 0) {
-                            return 'Quantity must be greater than 0';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: reasonCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Reason / Notes',
-                        ),
-                        validator: (String? v) =>
-                            (v == null || v.trim().isEmpty)
-                                ? l10n.validationRequired
-                                : null,
+                        child: Text(l10n.commonSave),
                       ),
                     ],
                   ),
-                ),
-              ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(false),
-                  child: Text(l10n.commonCancel),
-                ),
-                FilledButton(
-                  onPressed: () async {
-                    if (!formKey.currentState!.validate()) return;
-                    final double val = double.parse(qtyCtrl.text);
-                    try {
-                      await _repo.recordStockMovement(
-                        productId: product.id,
-                        movementType: movementType,
-                        deltaQuantity: isReconcile ? null : val,
-                        targetNewQuantity: isReconcile ? val : null,
-                        reason: reasonCtrl.text,
-                        actorUserId: auth.user.id,
-                        allowNegativeStock: auth.settings.allowNegativeStock,
-                      );
-                      if (ctx.mounted) Navigator.of(ctx).pop(true);
-                    } catch (e) {
-                      setDialogState(() => error = e.toString());
-                    }
-                  },
-                  child: Text(l10n.commonSave),
                 ),
               ],
             );
@@ -177,6 +191,7 @@ class _WarehousePageState extends State<WarehousePage> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final AuthState auth = context.watch<AuthCubit>().state;
     final String currency =
         auth is AuthAuthenticated ? auth.settings.currencyCode : 'ETB';
@@ -201,33 +216,33 @@ class _WarehousePageState extends State<WarehousePage> {
             runSpacing: 16,
             children: <Widget>[
               _StatCard(
-                label: 'Active Products',
+                label: l10n.whActiveProducts,
                 value: val.totalProducts.toString(),
                 icon: Icons.inventory_2_outlined,
               ),
               _StatCard(
-                label: 'Total Units',
+                label: l10n.whTotalUnits,
                 value: val.totalQuantity.toStringAsFixed(1),
                 icon: Icons.layers_outlined,
               ),
               _StatCard(
-                label: 'Cost Valuation',
+                label: l10n.whCostValuation,
                 value: '${val.totalCostValue.toStringAsFixed(2)} $currency',
                 icon: Icons.account_balance_wallet_outlined,
               ),
               _StatCard(
-                label: 'Retail Valuation',
+                label: l10n.whRetailValuation,
                 value: '${val.totalRetailValue.toStringAsFixed(2)} $currency',
                 icon: Icons.sell_outlined,
               ),
               _StatCard(
-                label: 'Low Stock Alerts',
+                label: l10n.whLowStockAlerts,
                 value: val.lowStockCount.toString(),
                 icon: Icons.warning_amber_outlined,
                 accent: Colors.orange,
               ),
               _StatCard(
-                label: 'Out of Stock',
+                label: l10n.whOutOfStock,
                 value: val.outOfStockCount.toString(),
                 icon: Icons.error_outline,
                 accent: Theme.of(context).colorScheme.error,
@@ -243,7 +258,7 @@ class _WarehousePageState extends State<WarehousePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Stock Alerts (${alertProducts.length})',
+                      '${l10n.whStockAlerts} (${alertProducts.length})',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -267,7 +282,7 @@ class _WarehousePageState extends State<WarehousePage> {
                             '${p.name}: ${p.currentQuantity} ${p.unit}',
                           ),
                           onPressed: canEdit
-                              ? () => _showStockDialog(p, 'stock_in')
+                              ? () => _showStockSheet(p, 'stock_in')
                               : null,
                         );
                       }).toList(),
@@ -285,19 +300,19 @@ class _WarehousePageState extends State<WarehousePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Warehouse Stock Levels',
+                    l10n.whStockLevels,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                   ),
                   const SizedBox(height: 12),
                   DataTable(
-                    columns: const <DataColumn>[
-                      DataColumn(label: Text('Product')),
-                      DataColumn(label: Text('SKU')),
-                      DataColumn(label: Text('Current Stock')),
-                      DataColumn(label: Text('Min Level')),
-                      DataColumn(label: Text('Actions')),
+                    columns: <DataColumn>[
+                      DataColumn(label: Text(l10n.prodName)),
+                      DataColumn(label: Text(l10n.prodSku)),
+                      DataColumn(label: Text(l10n.prodStock)),
+                      DataColumn(label: Text(l10n.prodMinStock)),
+                      DataColumn(label: Text(l10n.commonActions)),
                     ],
                     rows: _products.map((Product p) {
                       return DataRow(
@@ -313,24 +328,24 @@ class _WarehousePageState extends State<WarehousePage> {
                                     children: <Widget>[
                                       TextButton.icon(
                                         onPressed: () =>
-                                            _showStockDialog(p, 'stock_in'),
+                                            _showStockSheet(p, 'stock_in'),
                                         icon: const Icon(
                                           Icons.add_circle_outline,
                                           size: 18,
                                         ),
-                                        label: const Text('In'),
+                                        label: Text(l10n.whIn),
                                       ),
                                       TextButton.icon(
                                         onPressed: () =>
-                                            _showStockDialog(p, 'stock_out'),
+                                            _showStockSheet(p, 'stock_out'),
                                         icon: const Icon(
                                           Icons.remove_circle_outline,
                                           size: 18,
                                         ),
-                                        label: const Text('Out'),
+                                        label: Text(l10n.whOut),
                                       ),
                                       TextButton.icon(
-                                        onPressed: () => _showStockDialog(
+                                        onPressed: () => _showStockSheet(
                                           p,
                                           'reconciliation',
                                         ),
@@ -338,7 +353,7 @@ class _WarehousePageState extends State<WarehousePage> {
                                           Icons.fact_check_outlined,
                                           size: 18,
                                         ),
-                                        label: const Text('Count'),
+                                        label: Text(l10n.whCount),
                                       ),
                                     ],
                                   )

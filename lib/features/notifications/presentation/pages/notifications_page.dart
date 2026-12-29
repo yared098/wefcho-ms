@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:wefcho_ms/features/notifications/data/notification_service.dart';
 
 import '../../../../core/di/service_locator.dart';
-// import '../data/notification_service.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../data/notification_service.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
@@ -53,6 +53,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final DateFormat fmt = DateFormat('yyyy-MM-dd HH:mm');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,7 +63,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             FilledButton.tonalIcon(
               onPressed: () => _load(evaluate: true),
               icon: const Icon(Icons.sync),
-              label: const Text('Check Reminders & Alerts'),
+              label: Text(l10n.notifCheckReminders),
             ),
             const SizedBox(width: 12),
             OutlinedButton.icon(
@@ -71,7 +72,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 await _load();
               },
               icon: const Icon(Icons.done_all),
-              label: const Text('Mark All Read'),
+              label: Text(l10n.notifMarkAllRead),
             ),
           ],
         ),
@@ -80,7 +81,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _notifications.isEmpty
-                  ? const Center(child: Text('No notifications'))
+                  ? Center(child: Text(l10n.notifEmpty))
                   : ListView.separated(
                       itemCount: _notifications.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 8),
@@ -110,7 +111,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 IconButton(
-                                  tooltip: 'Copy Reminder Message',
+                                  tooltip: l10n.notifCopyMessage,
                                   icon: const Icon(Icons.copy_outlined),
                                   onPressed: () async {
                                     await Clipboard.setData(
@@ -119,9 +120,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
                                     if (context.mounted) {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
-                                        const SnackBar(
-                                          content:
-                                              Text('Reminder message copied'),
+                                        SnackBar(
+                                          content: Text(l10n.notifCopied),
                                         ),
                                       );
                                     }
@@ -129,7 +129,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                                 ),
                                 if (!n.isRead)
                                   IconButton(
-                                    tooltip: 'Mark as Read',
+                                    tooltip: l10n.notifMarkRead,
                                     icon: const Icon(Icons.check_outlined),
                                     onPressed: () async {
                                       await _service.markAsRead(n.id);
@@ -147,4 +147,3 @@ class _NotificationsPageState extends State<NotificationsPage> {
     );
   }
 }
-

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/service_locator.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../data/repositories/inventory_repository.dart';
 import '../../domain/entities/inventory_entities.dart';
 
@@ -39,6 +40,7 @@ class _StockMovementsPageState extends State<StockMovementsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final DateFormat fmt = DateFormat('yyyy-MM-dd HH:mm');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -46,31 +48,34 @@ class _StockMovementsPageState extends State<StockMovementsPage> {
         Row(
           children: <Widget>[
             SizedBox(
-              width: 240,
+              width: 260,
               child: DropdownButtonFormField<String?>(
                 initialValue: _typeFilter,
-                decoration: const InputDecoration(labelText: 'Movement Type'),
-                items: const <DropdownMenuItem<String?>>[
-                  DropdownMenuItem<String?>(value: null, child: Text('All')),
+                decoration: InputDecoration(labelText: l10n.whMovementType),
+                items: <DropdownMenuItem<String?>>[
+                  DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text(l10n.commonAll),
+                  ),
                   DropdownMenuItem<String?>(
                     value: 'initial_stock',
-                    child: Text('Initial Stock'),
+                    child: Text(l10n.prodInitialQty),
                   ),
                   DropdownMenuItem<String?>(
                     value: 'stock_in',
-                    child: Text('Stock In'),
+                    child: Text(l10n.whStockIn),
                   ),
                   DropdownMenuItem<String?>(
                     value: 'stock_out',
-                    child: Text('Stock Out'),
+                    child: Text(l10n.whStockOut),
                   ),
                   DropdownMenuItem<String?>(
                     value: 'sale',
-                    child: Text('Sale'),
+                    child: Text(l10n.navSales),
                   ),
                   DropdownMenuItem<String?>(
                     value: 'reconciliation',
-                    child: Text('Reconciliation'),
+                    child: Text(l10n.whReconciliation),
                   ),
                 ],
                 onChanged: (String? v) {
@@ -83,7 +88,7 @@ class _StockMovementsPageState extends State<StockMovementsPage> {
             IconButton(
               onPressed: _load,
               icon: const Icon(Icons.refresh),
-              tooltip: 'Refresh',
+              tooltip: l10n.commonRefresh,
             ),
           ],
         ),
@@ -92,21 +97,21 @@ class _StockMovementsPageState extends State<StockMovementsPage> {
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _movements.isEmpty
-                  ? const Center(child: Text('No stock movements recorded'))
+                  ? Center(child: Text(l10n.dashNoMovements))
                   : Card(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(16),
                         child: DataTable(
-                          columns: const <DataColumn>[
-                            DataColumn(label: Text('Date & Time')),
-                            DataColumn(label: Text('Product')),
-                            DataColumn(label: Text('Type')),
-                            DataColumn(label: Text('Prev')),
-                            DataColumn(label: Text('+Added')),
-                            DataColumn(label: Text('-Removed')),
-                            DataColumn(label: Text('New')),
-                            DataColumn(label: Text('User')),
-                            DataColumn(label: Text('Reason')),
+                          columns: <DataColumn>[
+                            DataColumn(label: Text(l10n.commonDate)),
+                            DataColumn(label: Text(l10n.prodName)),
+                            DataColumn(label: Text(l10n.whMovementType)),
+                            const DataColumn(label: Text('Prev')),
+                            DataColumn(label: Text('+${l10n.whIn}')),
+                            DataColumn(label: Text('-${l10n.whOut}')),
+                            const DataColumn(label: Text('New')),
+                            DataColumn(label: Text(l10n.authUsername)),
+                            DataColumn(label: Text(l10n.whReason)),
                           ],
                           rows: _movements.map((StockMovement m) {
                             return DataRow(

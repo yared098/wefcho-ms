@@ -139,10 +139,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonNo => 'No';
 
   @override
+  String get commonRefresh => 'Refresh';
+
+  @override
+  String get commonAll => 'All';
+
+  @override
+  String get commonNotes => 'Notes';
+
+  @override
+  String get commonDescription => 'Description';
+
+  @override
+  String get commonStatus => 'Status';
+
+  @override
+  String get commonDate => 'Date';
+
+  @override
+  String get commonTotal => 'Total';
+
+  @override
+  String get commonDetails => 'Details';
+
+  @override
   String get validationRequired => 'This field is required';
 
   @override
   String get validationPhone => 'Enter a valid phone number';
+
+  @override
+  String get validationInvalidNumber => 'Enter a valid number';
 
   @override
   String validationMinLength(int count) {
@@ -251,4 +278,364 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditDetails => 'Details';
+
+  @override
+  String get dashRefresh => 'Refresh Dashboard';
+
+  @override
+  String get dashRegisteredProducts => 'Registered Products';
+
+  @override
+  String get dashTotalStockQty => 'Total Stock Qty';
+
+  @override
+  String get dashLowStock => 'Low Stock';
+
+  @override
+  String get dashOutOfStock => 'Out of Stock';
+
+  @override
+  String get dashSalesToday => 'Sales Today';
+
+  @override
+  String get dashSalesMonth => 'Sales This Month';
+
+  @override
+  String get dashTotalRevenue => 'Total Revenue';
+
+  @override
+  String get dashOutstandingCredit => 'Outstanding Credit';
+
+  @override
+  String get dashPaymentsCollected => 'Payments Collected';
+
+  @override
+  String get dashDailySalesChart => 'Daily Sales';
+
+  @override
+  String get dashTopProductsChart => 'Top Product Sales';
+
+  @override
+  String get dashRecentSales => 'Recent Sales';
+
+  @override
+  String get dashRecentMovements => 'Recent Stock Movements';
+
+  @override
+  String get dashUpcomingDeadlines => 'Upcoming Payment Deadlines';
+
+  @override
+  String get dashNoSalesYet => 'No sales data yet';
+
+  @override
+  String get dashNoProductSales => 'No product sales yet';
+
+  @override
+  String get dashNoRecentSales => 'No recent sales';
+
+  @override
+  String get dashNoMovements => 'No stock movements';
+
+  @override
+  String get dashNoDeadlines => 'No pending credit deadlines';
+
+  @override
+  String get prodName => 'Product Name';
+
+  @override
+  String get prodSku => 'SKU / Code';
+
+  @override
+  String get prodBarcode => 'Barcode (Optional)';
+
+  @override
+  String get prodUnit => 'Unit';
+
+  @override
+  String get prodPurchasePrice => 'Purchase Price';
+
+  @override
+  String get prodSellingPrice => 'Selling Price';
+
+  @override
+  String get prodMinStock => 'Min Stock Level';
+
+  @override
+  String get prodInitialQty => 'Initial Qty';
+
+  @override
+  String get prodStock => 'Stock';
+
+  @override
+  String get prodSelectImage => 'Select Image';
+
+  @override
+  String get prodRemoveImage => 'Remove';
+
+  @override
+  String get prodShowArchived => 'Show Archived';
+
+  @override
+  String get prodArchived => 'Archived';
+
+  @override
+  String get prodUncategorized => 'Uncategorized';
+
+  @override
+  String get prodAllCategories => 'All Categories';
+
+  @override
+  String get prodNoProducts => 'No products found';
+
+  @override
+  String get prodNoCategories => 'No categories found';
+
+  @override
+  String get prodArchiveTitle => 'Archive Product';
+
+  @override
+  String get prodDeleteTitle => 'Delete Product';
+
+  @override
+  String get whActiveProducts => 'Active Products';
+
+  @override
+  String get whTotalUnits => 'Total Units';
+
+  @override
+  String get whCostValuation => 'Cost Valuation';
+
+  @override
+  String get whRetailValuation => 'Retail Valuation';
+
+  @override
+  String get whLowStockAlerts => 'Low Stock Alerts';
+
+  @override
+  String get whOutOfStock => 'Out of Stock';
+
+  @override
+  String get whStockAlerts => 'Stock Alerts';
+
+  @override
+  String get whStockLevels => 'Warehouse Stock Levels';
+
+  @override
+  String get whStockIn => 'Add Stock (Stock In)';
+
+  @override
+  String get whStockOut => 'Remove Stock (Stock Out)';
+
+  @override
+  String get whReconciliation => 'Stock Count / Reconciliation';
+
+  @override
+  String get whMovementType => 'Movement Type';
+
+  @override
+  String get whQuantity => 'Quantity';
+
+  @override
+  String get whCountedQty => 'Counted New Quantity';
+
+  @override
+  String get whReason => 'Reason / Notes';
+
+  @override
+  String get whIn => 'In';
+
+  @override
+  String get whOut => 'Out';
+
+  @override
+  String get whCount => 'Count';
+
+  @override
+  String get salesNewSale => 'New Sale';
+
+  @override
+  String get salesHistory => 'Sales History';
+
+  @override
+  String get salesCurrentSale => 'Current Sale';
+
+  @override
+  String get salesSelectProducts => 'Select products to add';
+
+  @override
+  String get salesWalkInCustomer => 'Walk-in Customer';
+
+  @override
+  String get salesCustomerRequiredCredit => 'Customer (Required for credit)';
+
+  @override
+  String get salesDiscount => 'Discount';
+
+  @override
+  String get salesPaidAmount => 'Paid Amount';
+
+  @override
+  String get salesPaymentMethod => 'Payment Method';
+
+  @override
+  String get salesCash => 'Cash';
+
+  @override
+  String get salesBankTransfer => 'Bank Transfer';
+
+  @override
+  String get salesOther => 'Other';
+
+  @override
+  String get salesCreditReason => 'Credit Reason';
+
+  @override
+  String get salesCompleteSale => 'Complete Sale';
+
+  @override
+  String get salesNoSales => 'No sales recorded';
+
+  @override
+  String get salesReceiptNumber => 'Receipt #';
+
+  @override
+  String get custRegister => 'Register Customer';
+
+  @override
+  String get custEdit => 'Edit Customer';
+
+  @override
+  String get custPhone => 'Phone Number';
+
+  @override
+  String get custAddress => 'Address (Optional)';
+
+  @override
+  String get custOutstanding => 'Outstanding';
+
+  @override
+  String get custViewProfile => 'View Profile';
+
+  @override
+  String get custNoCustomers => 'No customers registered';
+
+  @override
+  String get custPrintStatement => 'Print Statement';
+
+  @override
+  String get custPurchasesTab => 'Purchases';
+
+  @override
+  String get custCreditsTab => 'Credits';
+
+  @override
+  String get custPaymentsTab => 'Payments';
+
+  @override
+  String get creditStatus => 'Credit Status';
+
+  @override
+  String get creditUnpaid => 'Unpaid';
+
+  @override
+  String get creditPartiallyPaid => 'Partially Paid';
+
+  @override
+  String get creditOverdue => 'Overdue';
+
+  @override
+  String get creditPaid => 'Paid';
+
+  @override
+  String get creditDueDate => 'Due Date';
+
+  @override
+  String get creditRecordPayment => 'Record Payment';
+
+  @override
+  String get creditNoCredits => 'No credit transactions found';
+
+  @override
+  String get payRecordedBy => 'Recorded By';
+
+  @override
+  String get payReceipt => 'Receipt';
+
+  @override
+  String get payNoPayments => 'No payments recorded';
+
+  @override
+  String get repType => 'Report Type';
+
+  @override
+  String get repSalesSummary => 'Sales Summary';
+
+  @override
+  String get repSalesByProduct => 'Sales by Product';
+
+  @override
+  String get repInventoryValuation => 'Inventory & Valuation';
+
+  @override
+  String get repCustomerCredits => 'Customer Credits';
+
+  @override
+  String get repExportPdf => 'Export PDF';
+
+  @override
+  String get repExportExcel => 'Export Excel';
+
+  @override
+  String get repExportCsv => 'Export CSV';
+
+  @override
+  String get repNoRecords => 'No records for selected range';
+
+  @override
+  String get notifCheckReminders => 'Check Reminders & Alerts';
+
+  @override
+  String get notifMarkAllRead => 'Mark All Read';
+
+  @override
+  String get notifCopyMessage => 'Copy Reminder Message';
+
+  @override
+  String get notifCopied => 'Reminder message copied';
+
+  @override
+  String get notifMarkRead => 'Mark as Read';
+
+  @override
+  String get notifEmpty => 'No notifications';
+
+  @override
+  String get setBusinessConfig => 'Business & Warehouse Configuration';
+
+  @override
+  String get setReminderDays => 'Reminder Days Before Due';
+
+  @override
+  String get setAllowNegativeStock => 'Allow Negative Stock on Sales';
+
+  @override
+  String get setAutoBackup => 'Enable Automatic Backups';
+
+  @override
+  String get setSaved => 'Settings saved';
+
+  @override
+  String get setBackupTitle => 'Database Backup & Restore';
+
+  @override
+  String get setNoBackupYet => 'No backup created yet';
+
+  @override
+  String get setCreateBackup => 'Create Backup';
+
+  @override
+  String get setExportBackup => 'Export Backup to Folder';
+
+  @override
+  String get setRestoreBackup => 'Restore from Backup';
 }

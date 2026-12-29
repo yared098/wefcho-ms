@@ -139,10 +139,37 @@ class AppLocalizationsOm extends AppLocalizations {
   String get commonNo => 'Lakki';
 
   @override
+  String get commonRefresh => 'Haaromsi';
+
+  @override
+  String get commonAll => 'Hunda';
+
+  @override
+  String get commonNotes => 'Yaadannoo';
+
+  @override
+  String get commonDescription => 'Ibsa';
+
+  @override
+  String get commonStatus => 'Haala';
+
+  @override
+  String get commonDate => 'Guyyaa';
+
+  @override
+  String get commonTotal => 'Waliigala';
+
+  @override
+  String get commonDetails => 'Bal\'ina';
+
+  @override
   String get validationRequired => 'Dirqama guutamuu qaba';
 
   @override
   String get validationPhone => 'Lakkoofsa bilbilaa sirrii galchi';
+
+  @override
+  String get validationInvalidNumber => 'Lakkoofsa sirrii galchi';
 
   @override
   String validationMinLength(int count) {
@@ -252,4 +279,365 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get auditDetails => 'Bal\'ina';
+
+  @override
+  String get dashRefresh => 'Daashboordii Haaromsi';
+
+  @override
+  String get dashRegisteredProducts => 'Oomishaalee Galmaa\'an';
+
+  @override
+  String get dashTotalStockQty => 'Baay\'ina Kuusaa Waliigalaa';
+
+  @override
+  String get dashLowStock => 'Kuusaa Xiqqaa';
+
+  @override
+  String get dashOutOfStock => 'Kan Dhume';
+
+  @override
+  String get dashSalesToday => 'Gurgurtaa Har\'aa';
+
+  @override
+  String get dashSalesMonth => 'Gurgurtaa Ji\'a Kanaa';
+
+  @override
+  String get dashTotalRevenue => 'Galii Waliigalaa';
+
+  @override
+  String get dashOutstandingCredit => 'Liqii Hafee';
+
+  @override
+  String get dashPaymentsCollected => 'Kaffaltii Sassaabame';
+
+  @override
+  String get dashDailySalesChart => 'Gurgurtaa Guyyaa';
+
+  @override
+  String get dashTopProductsChart => 'Oomishaalee Gurgurtaa Olaanaa';
+
+  @override
+  String get dashRecentSales => 'Gurgurtaa Dhiyoo';
+
+  @override
+  String get dashRecentMovements => 'Sochii Meeshaa Dhiyoo';
+
+  @override
+  String get dashUpcomingDeadlines => 'Guyyaa Kaffaltii Dhufan';
+
+  @override
+  String get dashNoSalesYet => 'Daataan gurgurtaa hin jiru';
+
+  @override
+  String get dashNoProductSales => 'Gurgurtaan oomishaa hin jiru';
+
+  @override
+  String get dashNoRecentSales => 'Gurgurtaan dhiyoo hin jiru';
+
+  @override
+  String get dashNoMovements => 'Sochiin kuusaa hin jiru';
+
+  @override
+  String get dashNoDeadlines => 'Liqiin yeroon isaa ga\'u hin jiru';
+
+  @override
+  String get prodName => 'Maqaa Oomishaa';
+
+  @override
+  String get prodSku => 'Koodii (SKU)';
+
+  @override
+  String get prodBarcode => 'Baarkoodii (Filannoo)';
+
+  @override
+  String get prodUnit => 'Safartuu';
+
+  @override
+  String get prodPurchasePrice => 'Gatii Bittaa';
+
+  @override
+  String get prodSellingPrice => 'Gatii Gurgurtaa';
+
+  @override
+  String get prodMinStock => 'Hanga Kuusaa Xiqqaa';
+
+  @override
+  String get prodInitialQty => 'Baay\'ina Jalqabaa';
+
+  @override
+  String get prodStock => 'Kuusaa';
+
+  @override
+  String get prodSelectImage => 'Suuraa Filadhu';
+
+  @override
+  String get prodRemoveImage => 'Haqi';
+
+  @override
+  String get prodShowArchived => 'Kan Kuufaman Agarsiisi';
+
+  @override
+  String get prodArchived => 'Kuufameera';
+
+  @override
+  String get prodUncategorized => 'Gosa Hin Qabne';
+
+  @override
+  String get prodAllCategories => 'Gosaalee Hunda';
+
+  @override
+  String get prodNoProducts => 'Oomishni hin argamne';
+
+  @override
+  String get prodNoCategories => 'Gosti hin argamne';
+
+  @override
+  String get prodArchiveTitle => 'Oomisha Kuusi';
+
+  @override
+  String get prodDeleteTitle => 'Oomisha Haqi';
+
+  @override
+  String get whActiveProducts => 'Oomishaalee Hojii Irra';
+
+  @override
+  String get whTotalUnits => 'Safartuu Waliigalaa';
+
+  @override
+  String get whCostValuation => 'Tilmaama Gatii Bittaa';
+
+  @override
+  String get whRetailValuation => 'Tilmaama Gatii Gurgurtaa';
+
+  @override
+  String get whLowStockAlerts => 'Akeekkachiisa Kuusaa Xiqqaa';
+
+  @override
+  String get whOutOfStock => 'Kan Dhume';
+
+  @override
+  String get whStockAlerts => 'Akeekkachiisa Kuusaa';
+
+  @override
+  String get whStockLevels => 'Sadarkaa Kuusaa';
+
+  @override
+  String get whStockIn => 'Kuusaa Dabali';
+
+  @override
+  String get whStockOut => 'Kuusaa Hir\'isi';
+
+  @override
+  String get whReconciliation => 'Lakkoofsa Kuusaa / Sirreessuu';
+
+  @override
+  String get whMovementType => 'Gosa Sochii';
+
+  @override
+  String get whQuantity => 'Baay\'ina';
+
+  @override
+  String get whCountedQty => 'Baay\'ina Haaraa Lakkaa\'ame';
+
+  @override
+  String get whReason => 'Sababa / Yaadannoo';
+
+  @override
+  String get whIn => 'Galii';
+
+  @override
+  String get whOut => 'Ba\'ii';
+
+  @override
+  String get whCount => 'Lakkoofsa';
+
+  @override
+  String get salesNewSale => 'Gurgurtaa Haaraa';
+
+  @override
+  String get salesHistory => 'Seenaa Gurgurtaa';
+
+  @override
+  String get salesCurrentSale => 'Gurgurtaa Ammaa';
+
+  @override
+  String get salesSelectProducts => 'Dabaluuf oomishaalee filadhu';
+
+  @override
+  String get salesWalkInCustomer => 'Maamila Idilee';
+
+  @override
+  String get salesCustomerRequiredCredit => 'Maamila (Liqiif dirqama)';
+
+  @override
+  String get salesDiscount => 'Hir\'isa';
+
+  @override
+  String get salesPaidAmount => 'Hanga Kaffalame';
+
+  @override
+  String get salesPaymentMethod => 'Mala Kaffaltii';
+
+  @override
+  String get salesCash => 'Maallaqa Callaa';
+
+  @override
+  String get salesBankTransfer => 'Baankii';
+
+  @override
+  String get salesOther => 'Kan Biraa';
+
+  @override
+  String get salesCreditReason => 'Sababa Liqii';
+
+  @override
+  String get salesCompleteSale => 'Gurgurtaa Xumuri';
+
+  @override
+  String get salesNoSales => 'Gurgurtaan hin galmoofne';
+
+  @override
+  String get salesReceiptNumber => 'Nagahee #';
+
+  @override
+  String get custRegister => 'Maamila Galmeessi';
+
+  @override
+  String get custEdit => 'Maamila Gulaali';
+
+  @override
+  String get custPhone => 'Lakkoofsa Bilbilaa';
+
+  @override
+  String get custAddress => 'Teessoo (Filannoo)';
+
+  @override
+  String get custOutstanding => 'Hafaa';
+
+  @override
+  String get custViewProfile => 'Seenaa Ilaali';
+
+  @override
+  String get custNoCustomers => 'Maamilli hin galmoofne';
+
+  @override
+  String get custPrintStatement => 'Ibsa Maxxansi';
+
+  @override
+  String get custPurchasesTab => 'Bittaawwan';
+
+  @override
+  String get custCreditsTab => 'Liqiiwwan';
+
+  @override
+  String get custPaymentsTab => 'Kaffaltiiwwan';
+
+  @override
+  String get creditStatus => 'Haala Liqii';
+
+  @override
+  String get creditUnpaid => 'Hin Kaffalamne';
+
+  @override
+  String get creditPartiallyPaid => 'Gartokkoon Kaffalame';
+
+  @override
+  String get creditOverdue => 'Yeroon Darbe';
+
+  @override
+  String get creditPaid => 'Kaffalameera';
+
+  @override
+  String get creditDueDate => 'Guyyaa Kaffaltii';
+
+  @override
+  String get creditRecordPayment => 'Kaffaltii Galmeessi';
+
+  @override
+  String get creditNoCredits => 'Liqiin hin argamne';
+
+  @override
+  String get payRecordedBy => 'Kan Galmeesse';
+
+  @override
+  String get payReceipt => 'Nagahee';
+
+  @override
+  String get payNoPayments => 'Kaffaltiin hin galmoofne';
+
+  @override
+  String get repType => 'Gosa Gabaasaa';
+
+  @override
+  String get repSalesSummary => 'Cuunfaa Gurgurtaa';
+
+  @override
+  String get repSalesByProduct => 'Gurgurtaa Oomishaan';
+
+  @override
+  String get repInventoryValuation => 'Kuusaa fi Tilmaama';
+
+  @override
+  String get repCustomerCredits => 'Liqii Maamiltootaa';
+
+  @override
+  String get repExportPdf => 'PDF Baasi';
+
+  @override
+  String get repExportExcel => 'Excel Baasi';
+
+  @override
+  String get repExportCsv => 'CSV Baasi';
+
+  @override
+  String get repNoRecords => 'Yeroo filatameef ragaan hin jiru';
+
+  @override
+  String get notifCheckReminders => 'Yaadachiisota Sakatta\'i';
+
+  @override
+  String get notifMarkAllRead => 'Hunda Dubbifame Jedhi';
+
+  @override
+  String get notifCopyMessage => 'Ergaa Yaadachiisaa Garagalchi';
+
+  @override
+  String get notifCopied => 'Ergaan yaadachiisaa garagalfameera';
+
+  @override
+  String get notifMarkRead => 'Dubbifame Jedhi';
+
+  @override
+  String get notifEmpty => 'Beeksisni hin jiru';
+
+  @override
+  String get setBusinessConfig => 'Qindaa\'ina Daldalaa fi Kuusaa';
+
+  @override
+  String get setReminderDays => 'Guyyoota Yaadachiisaa Dura';
+
+  @override
+  String get setAllowNegativeStock =>
+      'Gurgurtaa irratti kuusaa negaatiivii hayyami';
+
+  @override
+  String get setAutoBackup => 'Kuusaa Ofumaa (Auto Backup) Bani';
+
+  @override
+  String get setSaved => 'Qindaa\'inni olkaa\'ameera';
+
+  @override
+  String get setBackupTitle => 'Kuusaa Deetaa (Backup) fi Deebisuu';
+
+  @override
+  String get setNoBackupYet => 'Kuusaan deetaa hin uumamne';
+
+  @override
+  String get setCreateBackup => 'Backup Uumi';
+
+  @override
+  String get setExportBackup => 'Backup Gara Kuusaatti Ergi';
+
+  @override
+  String get setRestoreBackup => 'Backup Irraa Deebisi';
 }

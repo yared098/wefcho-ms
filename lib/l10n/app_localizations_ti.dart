@@ -138,10 +138,37 @@ class AppLocalizationsTi extends AppLocalizations {
   String get commonNo => 'ኣይፋል';
 
   @override
+  String get commonRefresh => 'ኣሐድስ';
+
+  @override
+  String get commonAll => 'ኩሉ';
+
+  @override
+  String get commonNotes => 'መዘኻኸሪ';
+
+  @override
+  String get commonDescription => 'መግለጺ';
+
+  @override
+  String get commonStatus => 'ኩነታት';
+
+  @override
+  String get commonDate => 'ዕለት';
+
+  @override
+  String get commonTotal => 'ጠቕላላ';
+
+  @override
+  String get commonDetails => 'ዝርዝር';
+
+  @override
   String get validationRequired => 'እዚ ቦታ ክምላእ ኣለዎ';
 
   @override
   String get validationPhone => 'ቅኑዕ ቁጽሪ ስልኪ ኣእቱ';
+
+  @override
+  String get validationInvalidNumber => 'ቅኑዕ ቁጽሪ ኣእቱ';
 
   @override
   String validationMinLength(int count) {
@@ -249,4 +276,364 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get auditDetails => 'ዝርዝር';
+
+  @override
+  String get dashRefresh => 'ዳሽቦርድ ኣሐድስ';
+
+  @override
+  String get dashRegisteredProducts => 'ዝተመዝገቡ ፍርያት';
+
+  @override
+  String get dashTotalStockQty => 'ጠቕላላ መኽዘን';
+
+  @override
+  String get dashLowStock => 'ውሑድ መኽዘን';
+
+  @override
+  String get dashOutOfStock => 'ዝተወድአ ፍርያት';
+
+  @override
+  String get dashSalesToday => 'ናይ ሎሚ መሸጣ';
+
+  @override
+  String get dashSalesMonth => 'ናይዚ ወርሒ መሸጣ';
+
+  @override
+  String get dashTotalRevenue => 'ጠቕላላ ኣታዊ';
+
+  @override
+  String get dashOutstandingCredit => 'ዘይተኸፍለ ልቓሕ';
+
+  @override
+  String get dashPaymentsCollected => 'ዝተኣከበ ክፍሊት';
+
+  @override
+  String get dashDailySalesChart => 'ዕለታዊ መሸጣ';
+
+  @override
+  String get dashTopProductsChart => 'ብብዝሒ ዝተሸጡ ፍርያት';
+
+  @override
+  String get dashRecentSales => 'ናይ ቀረባ መሸጣታት';
+
+  @override
+  String get dashRecentMovements => 'ናይ ቀረባ ምንቅስቓስ ንብረት';
+
+  @override
+  String get dashUpcomingDeadlines => 'ዝመጹ ናይ ክፍሊት ገደባት';
+
+  @override
+  String get dashNoSalesYet => 'ገና ናይ መሸጣ ሓበሬታ የለን';
+
+  @override
+  String get dashNoProductSales => 'ገና ናይ ፍርያት መሸጣ የለን';
+
+  @override
+  String get dashNoRecentSales => 'ናይ ቀረባ መሸጣ የለን';
+
+  @override
+  String get dashNoMovements => 'ምንቅስቓስ ንብረት የለን';
+
+  @override
+  String get dashNoDeadlines => 'ተረፍ ናይ ልቓሕ ገደብ የለን';
+
+  @override
+  String get prodName => 'ስም ፍርያት';
+
+  @override
+  String get prodSku => 'መለለዪ ኮድ (SKU)';
+
+  @override
+  String get prodBarcode => 'ባርኮድ (ኣማራጺ)';
+
+  @override
+  String get prodUnit => 'መዐቀኒ';
+
+  @override
+  String get prodPurchasePrice => 'ዋጋ ዕድጊ';
+
+  @override
+  String get prodSellingPrice => 'ዋጋ መሸጣ';
+
+  @override
+  String get prodMinStock => 'ዝተሓተ መጠን መኽዘን';
+
+  @override
+  String get prodInitialQty => 'መጀመርታ መጠን';
+
+  @override
+  String get prodStock => 'መኽዘን';
+
+  @override
+  String get prodSelectImage => 'ስእሊ ምረጽ';
+
+  @override
+  String get prodRemoveImage => 'ኣልግስ';
+
+  @override
+  String get prodShowArchived => 'ዝተዓቀቡ ኣርኢ';
+
+  @override
+  String get prodArchived => 'ተዓቂቡ';
+
+  @override
+  String get prodUncategorized => 'ዘይተመደበ';
+
+  @override
+  String get prodAllCategories => 'ኩሎም ምድባት';
+
+  @override
+  String get prodNoProducts => 'ዝኾነ ፍርያት ኣይተረኽበን';
+
+  @override
+  String get prodNoCategories => 'ዝኾነ ምድብ ኣይተረኽበን';
+
+  @override
+  String get prodArchiveTitle => 'ፍርያት ዕቀብ';
+
+  @override
+  String get prodDeleteTitle => 'ፍርያት ኣጥፍእ';
+
+  @override
+  String get whActiveProducts => 'ንጡፋት ፍርያት';
+
+  @override
+  String get whTotalUnits => 'ጠቕላላ ኣሃዱታት';
+
+  @override
+  String get whCostValuation => 'ግምት ዋጋ ዕድጊ';
+
+  @override
+  String get whRetailValuation => 'ግምት ዋጋ መሸጣ';
+
+  @override
+  String get whLowStockAlerts => 'መጠንቀቕታ ውሑድ መኽዘን';
+
+  @override
+  String get whOutOfStock => 'ዝተወድአ ፍርያት';
+
+  @override
+  String get whStockAlerts => 'መጠንቀቕታታት መኽዘን';
+
+  @override
+  String get whStockLevels => 'ደረጃ መኽዘን';
+
+  @override
+  String get whStockIn => 'መኽዘን ወስኽ';
+
+  @override
+  String get whStockOut => 'መኽዘን ቀንስ';
+
+  @override
+  String get whReconciliation => 'ቆጸራ መኽዘን / ምስምማዕ';
+
+  @override
+  String get whMovementType => 'ዓይነት ምንቅስቓስ';
+
+  @override
+  String get whQuantity => 'መጠን';
+
+  @override
+  String get whCountedQty => 'ዝተቖጽረ ሓድሽ መጠን';
+
+  @override
+  String get whReason => 'ምኽንያት / መዘኻኸሪ';
+
+  @override
+  String get whIn => 'ኣታዊ';
+
+  @override
+  String get whOut => 'ወጻኢ';
+
+  @override
+  String get whCount => 'ቆጸራ';
+
+  @override
+  String get salesNewSale => 'ሓድሽ መሸጣ';
+
+  @override
+  String get salesHistory => 'ታሪኽ መሸጣ';
+
+  @override
+  String get salesCurrentSale => 'ናይ ሕጂ መሸጣ';
+
+  @override
+  String get salesSelectProducts => 'ንምውሳኽ ፍርያት ምረጽ';
+
+  @override
+  String get salesWalkInCustomer => 'ስሩዕ ዓሚል';
+
+  @override
+  String get salesCustomerRequiredCredit => 'ዓሚል (ንልቓሕ የድሊ)';
+
+  @override
+  String get salesDiscount => 'ቅናሽ';
+
+  @override
+  String get salesPaidAmount => 'ዝተኸፍለ መጠን';
+
+  @override
+  String get salesPaymentMethod => 'ኣገባብ ክፍሊት';
+
+  @override
+  String get salesCash => 'ጥረ ገንዘብ';
+
+  @override
+  String get salesBankTransfer => 'ባንኪ';
+
+  @override
+  String get salesOther => 'ካልእ';
+
+  @override
+  String get salesCreditReason => 'ምኽንያት ልቓሕ';
+
+  @override
+  String get salesCompleteSale => 'መሸጣ ወድእ';
+
+  @override
+  String get salesNoSales => 'ዝኾነ መሸጣ ኣይተመዝገበን';
+
+  @override
+  String get salesReceiptNumber => 'ቅብሊት #';
+
+  @override
+  String get custRegister => 'ዓሚል መዝግብ';
+
+  @override
+  String get custEdit => 'ዓሚል ኣርም';
+
+  @override
+  String get custPhone => 'ቁጽሪ ስልኪ';
+
+  @override
+  String get custAddress => 'ኣድራሻ (ኣማራጺ)';
+
+  @override
+  String get custOutstanding => 'ተረፍ ዕዳ';
+
+  @override
+  String get custViewProfile => 'መገለጺ ርአ';
+
+  @override
+  String get custNoCustomers => 'ዝኾነ ዓሚል ኣይተመዝገበን';
+
+  @override
+  String get custPrintStatement => 'መግለጺ ሕተም';
+
+  @override
+  String get custPurchasesTab => 'ዕድጊታት';
+
+  @override
+  String get custCreditsTab => 'ልቓሓት';
+
+  @override
+  String get custPaymentsTab => 'ክፍሊታት';
+
+  @override
+  String get creditStatus => 'ኩነታት ልቓሕ';
+
+  @override
+  String get creditUnpaid => 'ዘይተኸፍለ';
+
+  @override
+  String get creditPartiallyPaid => 'ብኽፋል ዝተኸፍለ';
+
+  @override
+  String get creditOverdue => 'ግዜኡ ዝሓለፎ';
+
+  @override
+  String get creditPaid => 'ዝተኸፍለ';
+
+  @override
+  String get creditDueDate => 'ዕለት ክፍሊት';
+
+  @override
+  String get creditRecordPayment => 'ክፍሊት መዝግብ';
+
+  @override
+  String get creditNoCredits => 'ዝኾነ ልቓሕ ኣይተረኽበን';
+
+  @override
+  String get payRecordedBy => 'ዝመዝገቦ';
+
+  @override
+  String get payReceipt => 'ቅብሊት';
+
+  @override
+  String get payNoPayments => 'ዝኾነ ክፍሊት ኣይተመዝገበን';
+
+  @override
+  String get repType => 'ዓይነት ጸብጻብ';
+
+  @override
+  String get repSalesSummary => 'ጽማቕ መሸጣ';
+
+  @override
+  String get repSalesByProduct => 'መሸጣ ብፍርያት';
+
+  @override
+  String get repInventoryValuation => 'መኽዘንን ግምትን';
+
+  @override
+  String get repCustomerCredits => 'ልቓሕ ዓማዊል';
+
+  @override
+  String get repExportPdf => 'PDF ኣውጽእ';
+
+  @override
+  String get repExportExcel => 'Excel ኣውጽእ';
+
+  @override
+  String get repExportCsv => 'CSV ኣውጽእ';
+
+  @override
+  String get repNoRecords => 'ንዝተመረጸ ግዜ ሓበሬታ የለን';
+
+  @override
+  String get notifCheckReminders => 'መዘኻኸሪታት ኣረጋግጽ';
+
+  @override
+  String get notifMarkAllRead => 'ኩሉ ከም ዝተነበበ ምልክት ግበር';
+
+  @override
+  String get notifCopyMessage => 'መልእኽቲ መዘኻኸሪ ቅዳሕ';
+
+  @override
+  String get notifCopied => 'መልእኽቲ መዘኻኸሪ ተቐዲሑ';
+
+  @override
+  String get notifMarkRead => 'ከም ዝተነበበ ምልክት ግበር';
+
+  @override
+  String get notifEmpty => 'መፍለጢ የለን';
+
+  @override
+  String get setBusinessConfig => 'ቅንብር ንግድን መኽዘንን';
+
+  @override
+  String get setReminderDays => 'ቅድሚ ዕለት ክፍሊት መዓልታት መዘኻኸሪ';
+
+  @override
+  String get setAllowNegativeStock => 'ኣብ መሸጣ ኔጋቲቭ መኽዘን ፍቐድ';
+
+  @override
+  String get setAutoBackup => 'ባዕሉ ዝቕመጥ ምትካእ (Auto Backup) ክፈት';
+
+  @override
+  String get setSaved => 'ቅንብራት ተቐሚጦም';
+
+  @override
+  String get setBackupTitle => 'ምትካእን ምምላስን ዳታቤዝ';
+
+  @override
+  String get setNoBackupYet => 'ገና ምትካእ ኣይተፈጥረን';
+
+  @override
+  String get setCreateBackup => 'ምትካእ ፍጠር';
+
+  @override
+  String get setExportBackup => 'ምትካእ ናብ ማህደር ኣውጽእ';
+
+  @override
+  String get setRestoreBackup => 'ካብ ምትካእ ምለስ';
 }

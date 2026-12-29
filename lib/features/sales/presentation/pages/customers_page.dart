@@ -6,6 +6,7 @@ import 'package:printing/printing.dart';
 import '../../../../core/constants/app_modules.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/export/pdf_receipt_service.dart';
+import '../../../../core/widgets/right_side_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../data/repositories/sales_repository.dart';
@@ -48,7 +49,7 @@ class _CustomersPageState extends State<CustomersPage> {
     }
   }
 
-  Future<void> _showCustomerDialog({Customer? existing}) async {
+  Future<void> _showCustomerSheet({Customer? existing}) async {
     final AuthState auth = context.read<AuthCubit>().state;
     if (auth is! AuthAuthenticated) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -62,87 +63,97 @@ class _CustomersPageState extends State<CustomersPage> {
     final TextEditingController notesCtrl =
         TextEditingController(text: existing?.notes ?? '');
 
-    final bool? saved = await showDialog<bool>(
+    final bool? saved = await showRightSideSheet<bool>(
       context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(
-          existing == null ? 'Register Customer' : 'Edit Customer',
-        ),
-        content: SizedBox(
-          width: 440,
-          child: Form(
-            key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+      width: 460,
+      title: existing == null ? l10n.custRegister : l10n.custEdit,
+      builder: (BuildContext ctx) => Column(
+        children: <Widget>[
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    TextFormField(
+                      controller: nameCtrl,
+                      decoration: InputDecoration(labelText: l10n.usersFullName),
+                      validator: (String? v) => (v == null || v.trim().isEmpty)
+                          ? l10n.validationRequired
+                          : null,
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: phoneCtrl,
+                      decoration: InputDecoration(
+                        labelText: l10n.custPhone,
+                        hintText: '09XXXXXXXX',
+                      ),
+                      validator: (String? v) {
+                        final String s = (v ?? '').trim();
+                        if (!RegExp(r'^(\+?\d{9,15}|0[79]\d{8})$').hasMatch(s)) {
+                          return l10n.validationPhone;
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: addressCtrl,
+                      decoration: InputDecoration(
+                        labelText: l10n.custAddress,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: notesCtrl,
+                      maxLines: 3,
+                      decoration: InputDecoration(labelText: l10n.commonNotes),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
               children: <Widget>[
-                TextFormField(
-                  controller: nameCtrl,
-                  decoration: InputDecoration(labelText: l10n.usersFullName),
-                  validator: (String? v) => (v == null || v.trim().isEmpty)
-                      ? l10n.validationRequired
-                      : null,
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  child: Text(l10n.commonCancel),
                 ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: phoneCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Phone Number',
-                    hintText: '09XXXXXXXX',
-                  ),
-                  validator: (String? v) {
-                    final String s = (v ?? '').trim();
-                    if (!RegExp(r'^(\+?\d{9,15}|0[79]\d{8})$').hasMatch(s)) {
-                      return l10n.validationPhone;
+                const SizedBox(width: 12),
+                FilledButton(
+                  onPressed: () async {
+                    if (!formKey.currentState!.validate()) return;
+                    if (existing == null) {
+                      await _repo.createCustomer(
+                        fullName: nameCtrl.text,
+                        phoneNumber: phoneCtrl.text,
+                        address: addressCtrl.text,
+                        notes: notesCtrl.text,
+                        actorUserId: auth.user.id,
+                      );
+                    } else {
+                      await _repo.updateCustomer(
+                        id: existing.id,
+                        fullName: nameCtrl.text,
+                        phoneNumber: phoneCtrl.text,
+                        address: addressCtrl.text,
+                        notes: notesCtrl.text,
+                        actorUserId: auth.user.id,
+                      );
                     }
-                    return null;
+                    if (ctx.mounted) Navigator.of(ctx).pop(true);
                   },
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: addressCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Address (Optional)',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: notesCtrl,
-                  maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'Notes'),
+                  child: Text(l10n.commonSave),
                 ),
               ],
             ),
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () async {
-              if (!formKey.currentState!.validate()) return;
-              if (existing == null) {
-                await _repo.createCustomer(
-                  fullName: nameCtrl.text,
-                  phoneNumber: phoneCtrl.text,
-                  address: addressCtrl.text,
-                  notes: notesCtrl.text,
-                  actorUserId: auth.user.id,
-                );
-              } else {
-                await _repo.updateCustomer(
-                  id: existing.id,
-                  fullName: nameCtrl.text,
-                  phoneNumber: phoneCtrl.text,
-                  address: addressCtrl.text,
-                  notes: notesCtrl.text,
-                  actorUserId: auth.user.id,
-                );
-              }
-              if (ctx.mounted) Navigator.of(ctx).pop(true);
-            },
-            child: Text(l10n.commonSave),
           ),
         ],
       ),
@@ -150,9 +161,10 @@ class _CustomersPageState extends State<CustomersPage> {
     if (saved == true) await _load();
   }
 
-  Future<void> _showProfileDialog(Customer customer) async {
+  Future<void> _showProfileSheet(Customer customer) async {
     final AuthState auth = context.read<AuthCubit>().state;
     if (auth is! AuthAuthenticated) return;
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final List<SaleRecord> sales =
         await _repo.listSales(customerId: customer.id);
     final List<CreditTransaction> credits =
@@ -163,92 +175,91 @@ class _CustomersPageState extends State<CustomersPage> {
     final DateFormat fmt = DateFormat('yyyy-MM-dd');
     final String currency = auth.settings.currencyCode;
 
-    await showDialog<void>(
+    await showRightSideSheet<void>(
       context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text('${customer.fullName} (${customer.phoneNumber})'),
-        content: SizedBox(
-          width: 680,
-          height: 460,
-          child: DefaultTabController(
-            length: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'Outstanding Balance: ${customer.outstandingBalance.toStringAsFixed(2)} $currency',
-                  style: Theme.of(ctx).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
+      width: 600,
+      title: '${customer.fullName} (${customer.phoneNumber})',
+      builder: (BuildContext ctx) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: DefaultTabController(
+          length: 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      '${l10n.custOutstanding}: ${customer.outstandingBalance.toStringAsFixed(2)} $currency',
+                      style: Theme.of(ctx).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final bytes =
+                          await PdfReceiptService.buildCustomerStatement(
+                        settings: auth.settings,
+                        customer: customer,
+                        credits: credits,
+                        payments: payments,
+                      );
+                      await Printing.layoutPdf(onLayout: (_) async => bytes);
+                    },
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    label: Text(l10n.custPrintStatement),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TabBar(
+                tabs: <Tab>[
+                  Tab(text: l10n.custPurchasesTab),
+                  Tab(text: l10n.custCreditsTab),
+                  Tab(text: l10n.custPaymentsTab),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: <Widget>[
+                    ListView.builder(
+                      itemCount: sales.length,
+                      itemBuilder: (_, int i) => ListTile(
+                        title: Text(sales[i].receiptNumber),
+                        subtitle: Text(fmt.format(sales[i].saleDate)),
+                        trailing: Text(
+                          '${sales[i].totalAmount.toStringAsFixed(2)} $currency',
+                        ),
                       ),
-                ),
-                const SizedBox(height: 8),
-                const TabBar(
-                  tabs: <Tab>[
-                    Tab(text: 'Purchases'),
-                    Tab(text: 'Credits'),
-                    Tab(text: 'Payments'),
+                    ),
+                    ListView.builder(
+                      itemCount: credits.length,
+                      itemBuilder: (_, int i) => ListTile(
+                        title: Text(
+                          '${l10n.commonTotal}: ${credits[i].totalAmount.toStringAsFixed(2)} | ${l10n.custOutstanding}: ${credits[i].outstandingBalance.toStringAsFixed(2)}',
+                        ),
+                        subtitle: Text(
+                          '${l10n.creditDueDate}: ${fmt.format(credits[i].dueDate)} • ${credits[i].status}',
+                        ),
+                      ),
+                    ),
+                    ListView.builder(
+                      itemCount: payments.length,
+                      itemBuilder: (_, int i) => ListTile(
+                        title: Text(payments[i].receiptNumber),
+                        subtitle: Text(fmt.format(payments[i].paymentDate)),
+                        trailing: Text(
+                          '${payments[i].amount.toStringAsFixed(2)} $currency',
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-                Expanded(
-                  child: TabBarView(
-                    children: <Widget>[
-                      ListView.builder(
-                        itemCount: sales.length,
-                        itemBuilder: (_, int i) => ListTile(
-                          title: Text(sales[i].receiptNumber),
-                          subtitle: Text(fmt.format(sales[i].saleDate)),
-                          trailing: Text(
-                            '${sales[i].totalAmount.toStringAsFixed(2)} $currency',
-                          ),
-                        ),
-                      ),
-                      ListView.builder(
-                        itemCount: credits.length,
-                        itemBuilder: (_, int i) => ListTile(
-                          title: Text(
-                            'Total: ${credits[i].totalAmount.toStringAsFixed(2)} | Bal: ${credits[i].outstandingBalance.toStringAsFixed(2)}',
-                          ),
-                          subtitle: Text(
-                            'Due: ${fmt.format(credits[i].dueDate)} • ${credits[i].status}',
-                          ),
-                        ),
-                      ),
-                      ListView.builder(
-                        itemCount: payments.length,
-                        itemBuilder: (_, int i) => ListTile(
-                          title: Text(payments[i].receiptNumber),
-                          subtitle: Text(fmt.format(payments[i].paymentDate)),
-                          trailing: Text(
-                            '${payments[i].amount.toStringAsFixed(2)} $currency',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-        actions: <Widget>[
-          OutlinedButton.icon(
-            onPressed: () async {
-              final bytes = await PdfReceiptService.buildCustomerStatement(
-                settings: auth.settings,
-                customer: customer,
-                credits: credits,
-                payments: payments,
-              );
-              await Printing.layoutPdf(onLayout: (_) async => bytes);
-            },
-            icon: const Icon(Icons.picture_as_pdf_outlined),
-            label: const Text('Print Statement'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(AppLocalizations.of(context).commonClose),
-          ),
-        ],
       ),
     );
   }
@@ -274,7 +285,7 @@ class _CustomersPageState extends State<CustomersPage> {
               child: TextField(
                 controller: _searchCtrl,
                 decoration: InputDecoration(
-                  hintText: '${l10n.commonSearch} (name or phone)',
+                  hintText: l10n.commonSearch,
                   prefixIcon: const Icon(Icons.search),
                 ),
                 onChanged: (_) => _load(),
@@ -283,9 +294,9 @@ class _CustomersPageState extends State<CustomersPage> {
             const Spacer(),
             if (canCreate)
               FilledButton.icon(
-                onPressed: () => _showCustomerDialog(),
+                onPressed: () => _showCustomerSheet(),
                 icon: const Icon(Icons.person_add_outlined),
-                label: const Text('Register Customer'),
+                label: Text(l10n.custRegister),
               ),
           ],
         ),
@@ -294,16 +305,18 @@ class _CustomersPageState extends State<CustomersPage> {
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _customers.isEmpty
-                  ? const Center(child: Text('No customers registered'))
+                  ? Center(child: Text(l10n.custNoCustomers))
                   : Card(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(16),
                         child: DataTable(
                           columns: <DataColumn>[
                             DataColumn(label: Text(l10n.usersFullName)),
-                            const DataColumn(label: Text('Phone')),
-                            const DataColumn(label: Text('Address')),
-                            DataColumn(label: Text('Outstanding ($currency)')),
+                            DataColumn(label: Text(l10n.custPhone)),
+                            DataColumn(label: Text(l10n.custAddress)),
+                            DataColumn(
+                              label: Text('${l10n.custOutstanding} ($currency)'),
+                            ),
                             DataColumn(label: Text(l10n.commonActions)),
                           ],
                           rows: _customers.map((Customer c) {
@@ -330,12 +343,12 @@ class _CustomersPageState extends State<CustomersPage> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: <Widget>[
                                       IconButton(
-                                        tooltip: 'View Profile',
+                                        tooltip: l10n.custViewProfile,
                                         icon: const Icon(
                                           Icons.visibility_outlined,
                                           size: 20,
                                         ),
-                                        onPressed: () => _showProfileDialog(c),
+                                        onPressed: () => _showProfileSheet(c),
                                       ),
                                       if (canEdit)
                                         IconButton(
@@ -345,7 +358,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                             size: 20,
                                           ),
                                           onPressed: () =>
-                                              _showCustomerDialog(existing: c),
+                                              _showCustomerSheet(existing: c),
                                         ),
                                     ],
                                   ),

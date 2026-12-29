@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_modules.dart';
 import '../../../../core/di/service_locator.dart';
+import '../../../../core/widgets/right_side_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../domain/entities/auth_entities.dart';
@@ -69,130 +70,140 @@ class _UserManagementPageState extends State<UserManagementPage>
     bool isActive = existing?.isActive ?? true;
     String? error;
 
-    final bool? saved = await showDialog<bool>(
+    final bool? saved = await showRightSideSheet<bool>(
       context: context,
+      width: 460,
+      title: existing == null ? l10n.usersAddUser : l10n.usersEditUser,
       builder: (BuildContext ctx) {
         return StatefulBuilder(
-          builder: (BuildContext ctx, StateSetter setDialogState) {
-            return AlertDialog(
-              title: Text(
-                existing == null ? l10n.usersAddUser : l10n.usersEditUser,
-              ),
-              content: SizedBox(
-                width: 440,
-                child: Form(
-                  key: formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      if (error != null) ...<Widget>[
-                        Text(
-                          error!,
-                          style: TextStyle(
-                            color: Theme.of(ctx).colorScheme.error,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                      TextFormField(
-                        controller: fullNameCtrl,
-                        decoration: InputDecoration(
-                          labelText: l10n.usersFullName,
-                        ),
-                        validator: (String? v) =>
-                            (v == null || v.trim().isEmpty)
-                                ? l10n.validationRequired
-                                : null,
-                      ),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        controller: usernameCtrl,
-                        enabled: existing == null,
-                        decoration: InputDecoration(
-                          labelText: l10n.authUsername,
-                        ),
-                        validator: (String? v) =>
-                            (v == null || v.trim().length < 3)
-                                ? l10n.validationMinLength(3)
-                                : null,
-                      ),
-                      if (existing == null) ...<Widget>[
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: passwordCtrl,
-                          obscureText: true,
-                          decoration: InputDecoration(
-                            labelText: l10n.authPassword,
-                          ),
-                          validator: (String? v) =>
-                              (v == null || v.length < 6)
-                                  ? l10n.validationMinLength(6)
-                                  : null,
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<int>(
-                        initialValue: roleId,
-                        decoration: InputDecoration(labelText: l10n.usersRole),
-                        items: _roles
-                            .map(
-                              (AppRole r) => DropdownMenuItem<int>(
-                                value: r.id,
-                                child: Text(r.name),
+          builder: (BuildContext ctx, StateSetter setSheetState) {
+            return Column(
+              children: <Widget>[
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          if (error != null) ...<Widget>[
+                            Text(
+                              error!,
+                              style: TextStyle(
+                                color: Theme.of(ctx).colorScheme.error,
                               ),
-                            )
-                            .toList(),
-                        onChanged: (int? v) {
-                          if (v != null) setDialogState(() => roleId = v);
-                        },
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          TextFormField(
+                            controller: fullNameCtrl,
+                            decoration: InputDecoration(
+                              labelText: l10n.usersFullName,
+                            ),
+                            validator: (String? v) =>
+                                (v == null || v.trim().isEmpty)
+                                    ? l10n.validationRequired
+                                    : null,
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: usernameCtrl,
+                            enabled: existing == null,
+                            decoration: InputDecoration(
+                              labelText: l10n.authUsername,
+                            ),
+                            validator: (String? v) =>
+                                (v == null || v.trim().length < 3)
+                                    ? l10n.validationMinLength(3)
+                                    : null,
+                          ),
+                          if (existing == null) ...<Widget>[
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: passwordCtrl,
+                              obscureText: true,
+                              decoration: InputDecoration(
+                                labelText: l10n.authPassword,
+                              ),
+                              validator: (String? v) =>
+                                  (v == null || v.length < 6)
+                                      ? l10n.validationMinLength(6)
+                                      : null,
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<int>(
+                            initialValue: roleId,
+                            decoration: InputDecoration(labelText: l10n.usersRole),
+                            items: _roles
+                                .map(
+                                  (AppRole r) => DropdownMenuItem<int>(
+                                    value: r.id,
+                                    child: Text(r.name),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (int? v) {
+                              if (v != null) setSheetState(() => roleId = v);
+                            },
+                          ),
+                          if (existing != null &&
+                              existing.id != authState.user.id) ...<Widget>[
+                            const SizedBox(height: 12),
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(l10n.usersActive),
+                              value: isActive,
+                              onChanged: (bool v) =>
+                                  setSheetState(() => isActive = v),
+                            ),
+                          ],
+                        ],
                       ),
-                      if (existing != null &&
-                          existing.id != authState.user.id) ...<Widget>[
-                        const SizedBox(height: 12),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(l10n.usersActive),
-                          value: isActive,
-                          onChanged: (bool v) =>
-                              setDialogState(() => isActive = v),
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(false),
-                  child: Text(l10n.commonCancel),
-                ),
-                FilledButton(
-                  onPressed: () async {
-                    if (!formKey.currentState!.validate()) return;
-                    try {
-                      if (existing == null) {
-                        await _repo.createUser(
-                          fullName: fullNameCtrl.text,
-                          username: usernameCtrl.text,
-                          password: passwordCtrl.text,
-                          roleId: roleId,
-                          actorUserId: authState.user.id,
-                        );
-                      } else {
-                        await _repo.updateUser(
-                          userId: existing.id,
-                          fullName: fullNameCtrl.text,
-                          roleId: roleId,
-                          isActive: isActive,
-                          actorUserId: authState.user.id,
-                        );
-                      }
-                      if (ctx.mounted) Navigator.of(ctx).pop(true);
-                    } catch (e) {
-                      setDialogState(() => error = e.toString());
-                    }
-                  },
-                  child: Text(l10n.commonSave),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: <Widget>[
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(false),
+                        child: Text(l10n.commonCancel),
+                      ),
+                      const SizedBox(width: 12),
+                      FilledButton(
+                        onPressed: () async {
+                          if (!formKey.currentState!.validate()) return;
+                          try {
+                            if (existing == null) {
+                              await _repo.createUser(
+                                fullName: fullNameCtrl.text,
+                                username: usernameCtrl.text,
+                                password: passwordCtrl.text,
+                                roleId: roleId,
+                                actorUserId: authState.user.id,
+                              );
+                            } else {
+                              await _repo.updateUser(
+                                userId: existing.id,
+                                fullName: fullNameCtrl.text,
+                                roleId: roleId,
+                                isActive: isActive,
+                                actorUserId: authState.user.id,
+                              );
+                            }
+                            if (ctx.mounted) Navigator.of(ctx).pop(true);
+                          } catch (e) {
+                            setSheetState(() => error = e.toString());
+                          }
+                        },
+                        child: Text(l10n.commonSave),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             );

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/localization/supported_locales.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../bloc/auth_cubit.dart';
 
@@ -92,19 +93,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                     children: <Widget>[
                       Row(
                         children: <Widget>[
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              Icons.warehouse_rounded,
-                              color: theme.colorScheme.primary,
-                              size: 28,
-                            ),
-                          ),
+                          const AppLogo(size: 52, borderRadius: 12),
                           const SizedBox(width: 16),
                           Expanded(
                             child: Column(

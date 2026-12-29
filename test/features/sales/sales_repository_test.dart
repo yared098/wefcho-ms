@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -23,9 +25,11 @@ void main() {
       currencyCode: 'ETB',
     );
 
+    final Directory tempDir =
+        await Directory.systemTemp.createTemp('wefcho_sales_test');
     final InventoryRepository invRepo = InventoryRepository(
       db,
-      await AppStoragePaths.initialize(),
+      await AppStoragePaths.forDirectory(tempDir),
     );
     final SalesRepository salesRepo = SalesRepository(db);
 
@@ -104,6 +108,7 @@ void main() {
         await salesRepo.listPayments(customerId: abebe.id);
     expect(payments.length, 3);
 
+    await tempDir.delete(recursive: true);
     await db.close();
   });
 }

@@ -51,7 +51,10 @@ class _SettingsPageState extends State<SettingsPage> {
     _initialized = true;
   }
 
-  Future<void> _saveBusinessConfig(AuthAuthenticated auth) async {
+  Future<void> _saveBusinessConfig(
+    AuthAuthenticated auth,
+    AppLocalizations l10n,
+  ) async {
     await sl<AuthRepository>().updateBusinessSettings(
       businessName: _businessNameCtrl.text,
       phoneNumber: _phoneCtrl.text,
@@ -65,7 +68,7 @@ class _SettingsPageState extends State<SettingsPage> {
       await context.read<AuthCubit>().refreshSettings();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Settings saved')),
+          SnackBar(content: Text(l10n.setSaved)),
         );
       }
     }
@@ -176,7 +179,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Business & Warehouse Configuration',
+                          l10n.setBusinessConfig,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -204,8 +207,8 @@ class _SettingsPageState extends State<SettingsPage> {
                               child: TextField(
                                 controller: _reminderDaysCtrl,
                                 keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(
-                                  labelText: 'Reminder Days Before Due',
+                                decoration: InputDecoration(
+                                  labelText: l10n.setReminderDays,
                                 ),
                               ),
                             ),
@@ -221,21 +224,22 @@ class _SettingsPageState extends State<SettingsPage> {
                         const SizedBox(height: 12),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('Allow Negative Stock on Sales'),
+                          title: Text(l10n.setAllowNegativeStock),
                           value: _allowNegativeStock,
                           onChanged: (bool v) =>
                               setState(() => _allowNegativeStock = v),
                         ),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('Enable Automatic Backups'),
+                          title: Text(l10n.setAutoBackup),
                           value: _autoBackupEnabled,
                           onChanged: (bool v) =>
                               setState(() => _autoBackupEnabled = v),
                         ),
                         const SizedBox(height: 12),
                         FilledButton.icon(
-                          onPressed: () => _saveBusinessConfig(authState),
+                          onPressed: () =>
+                              _saveBusinessConfig(authState, l10n),
                           icon: const Icon(Icons.save_outlined),
                           label: Text(l10n.commonSave),
                         ),
@@ -251,7 +255,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Database Backup & Restore',
+                          l10n.setBackupTitle,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -259,8 +263,9 @@ class _SettingsPageState extends State<SettingsPage> {
                         const SizedBox(height: 8),
                         Text(
                           authState.settings.lastBackupAt != null
-                              ? 'Last backup: ${DateFormat('yyyy-MM-dd HH:mm').format(authState.settings.lastBackupAt!)}'
-                              : 'No backup created yet',
+                              ? DateFormat('yyyy-MM-dd HH:mm')
+                                  .format(authState.settings.lastBackupAt!)
+                              : l10n.setNoBackupYet,
                         ),
                         const SizedBox(height: 16),
                         Wrap(
@@ -276,16 +281,12 @@ class _SettingsPageState extends State<SettingsPage> {
                                 final String path =
                                     await sl<BackupService>().createBackup();
                                 await authCubit.refreshSettings();
-                                if (mounted) {
-                                  messenger.showSnackBar(
-                                    SnackBar(
-                                      content: Text('Backup saved to $path'),
-                                    ),
-                                  );
-                                }
+                                messenger.showSnackBar(
+                                  SnackBar(content: Text(path)),
+                                );
                               },
                               icon: const Icon(Icons.backup_outlined),
-                              label: const Text('Create Backup'),
+                              label: Text(l10n.setCreateBackup),
                             ),
                             OutlinedButton.icon(
                               onPressed: () async {
@@ -293,26 +294,20 @@ class _SettingsPageState extends State<SettingsPage> {
                                     context.read<AuthCubit>();
                                 final ScaffoldMessengerState messenger =
                                     ScaffoldMessenger.of(context);
-                                final Uri? dirUri =
-                                    await FilePicker.pickDirectory();
-                                if (dirUri == null) return;
+                                // ignore: deprecated_member_use
+                                final String? dir =
+                                    // ignore: deprecated_member_use
+                                    await FilePicker.getDirectoryPath();
+                                if (dir == null) return;
                                 final String path = await sl<BackupService>()
-                                    .createBackup(
-                                  targetDirectory: dirUri.toFilePath(),
-                                );
+                                    .createBackup(targetDirectory: dir);
                                 await authCubit.refreshSettings();
-                                if (mounted) {
-                                  messenger.showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Backup exported to $path',
-                                      ),
-                                    ),
-                                  );
-                                }
+                                messenger.showSnackBar(
+                                  SnackBar(content: Text(path)),
+                                );
                               },
                               icon: const Icon(Icons.folder_open_outlined),
-                              label: const Text('Export Backup to Folder'),
+                              label: Text(l10n.setExportBackup),
                             ),
                             OutlinedButton.icon(
                               onPressed: () async {
@@ -321,31 +316,25 @@ class _SettingsPageState extends State<SettingsPage> {
                                 final List<PlatformFile> files =
                                     await FilePicker.pickFiles();
                                 if (files.isEmpty ||
-                                    files.single.path == null) {
+                                    files.first.path == null) {
                                   return;
                                 }
                                 try {
                                   await sl<BackupService>()
-                                      .restoreBackup(files.single.path!);
-                                  if (mounted) {
-                                    messenger.showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Backup restored. Please restart the app.',
-                                        ),
-                                      ),
-                                    );
-                                  }
+                                      .restoreBackup(files.first.path!);
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.setRestoreBackup),
+                                    ),
+                                  );
                                 } catch (e) {
-                                  if (mounted) {
-                                    messenger.showSnackBar(
-                                      SnackBar(content: Text(e.toString())),
-                                    );
-                                  }
+                                  messenger.showSnackBar(
+                                    SnackBar(content: Text(e.toString())),
+                                  );
                                 }
                               },
                               icon: const Icon(Icons.restore_outlined),
-                              label: const Text('Restore from Backup'),
+                              label: Text(l10n.setRestoreBackup),
                             ),
                           ],
                         ),

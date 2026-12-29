@@ -5,6 +5,7 @@ import 'package:printing/printing.dart';
 
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/export/pdf_receipt_service.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../data/repositories/sales_repository.dart';
 import '../../domain/entities/sales_entities.dart';
@@ -40,6 +41,7 @@ class _PaymentsPageState extends State<PaymentsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final AuthState auth = context.watch<AuthCubit>().state;
     final String currency =
         auth is AuthAuthenticated ? auth.settings.currencyCode : 'ETB';
@@ -47,7 +49,7 @@ class _PaymentsPageState extends State<PaymentsPage> {
 
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_payments.isEmpty) {
-      return const Center(child: Text('No payments recorded'));
+      return Center(child: Text(l10n.payNoPayments));
     }
 
     return Card(
@@ -55,26 +57,26 @@ class _PaymentsPageState extends State<PaymentsPage> {
         padding: const EdgeInsets.all(16),
         child: DataTable(
           columns: <DataColumn>[
-            const DataColumn(label: Text('Receipt #')),
-            const DataColumn(label: Text('Date')),
-            const DataColumn(label: Text('Customer')),
-            DataColumn(label: Text('Amount ($currency)')),
-            const DataColumn(label: Text('Method')),
-            const DataColumn(label: Text('Recorded By')),
-            const DataColumn(label: Text('Receipt')),
+            DataColumn(label: Text(l10n.salesReceiptNumber)),
+            DataColumn(label: Text(l10n.commonDate)),
+            DataColumn(label: Text(l10n.navCustomers)),
+            DataColumn(label: Text('${l10n.salesPaidAmount} ($currency)')),
+            DataColumn(label: Text(l10n.salesPaymentMethod)),
+            DataColumn(label: Text(l10n.payRecordedBy)),
+            DataColumn(label: Text(l10n.payReceipt)),
           ],
           rows: _payments.map((PaymentRecord p) {
             return DataRow(
               cells: <DataCell>[
                 DataCell(Text(p.receiptNumber)),
                 DataCell(Text(fmt.format(p.paymentDate))),
-                DataCell(Text(p.customerName ?? 'Walk-in')),
+                DataCell(Text(p.customerName ?? l10n.salesWalkInCustomer)),
                 DataCell(Text(p.amount.toStringAsFixed(2))),
                 DataCell(Text(p.paymentMethod.toUpperCase())),
                 DataCell(Text(p.username ?? 'system')),
                 DataCell(
                   IconButton(
-                    tooltip: 'Print Receipt',
+                    tooltip: l10n.payReceipt,
                     icon: const Icon(Icons.print_outlined, size: 20),
                     onPressed: auth is AuthAuthenticated
                         ? () async {

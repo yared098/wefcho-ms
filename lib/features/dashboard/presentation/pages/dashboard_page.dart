@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/service_locator.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../../inventory/domain/entities/inventory_entities.dart';
 import '../../../sales/domain/entities/sales_entities.dart';
@@ -40,6 +41,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final AuthState auth = context.watch<AuthCubit>().state;
     final String currency =
         auth is AuthAuthenticated ? auth.settings.currencyCode : 'ETB';
@@ -61,7 +63,7 @@ class _DashboardPageState extends State<DashboardPage> {
               OutlinedButton.icon(
                 onPressed: _load,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Refresh Dashboard'),
+                label: Text(l10n.dashRefresh),
               ),
             ],
           ),
@@ -71,51 +73,51 @@ class _DashboardPageState extends State<DashboardPage> {
             runSpacing: 14,
             children: <Widget>[
               _KpiCard(
-                label: 'Registered Products',
+                label: l10n.dashRegisteredProducts,
                 value: '${s.totalProducts}',
                 icon: Icons.inventory_2_outlined,
               ),
               _KpiCard(
-                label: 'Total Stock Qty',
+                label: l10n.dashTotalStockQty,
                 value: s.totalStockQuantity.toStringAsFixed(1),
                 icon: Icons.layers_outlined,
               ),
               _KpiCard(
-                label: 'Low Stock',
+                label: l10n.dashLowStock,
                 value: '${s.lowStockProducts}',
                 icon: Icons.warning_amber_outlined,
                 accent: Colors.orange,
               ),
               _KpiCard(
-                label: 'Out of Stock',
+                label: l10n.dashOutOfStock,
                 value: '${s.outOfStockProducts}',
                 icon: Icons.error_outline,
                 accent: Theme.of(context).colorScheme.error,
               ),
               _KpiCard(
-                label: 'Sales Today',
+                label: l10n.dashSalesToday,
                 value: '${s.salesToday.toStringAsFixed(2)} $currency',
                 icon: Icons.today_outlined,
               ),
               _KpiCard(
-                label: 'Sales This Month',
+                label: l10n.dashSalesMonth,
                 value: '${s.salesThisMonth.toStringAsFixed(2)} $currency',
                 icon: Icons.calendar_month_outlined,
               ),
               _KpiCard(
-                label: 'Total Revenue',
+                label: l10n.dashTotalRevenue,
                 value: '${s.totalRevenue.toStringAsFixed(2)} $currency',
                 icon: Icons.trending_up_outlined,
               ),
               _KpiCard(
-                label: 'Outstanding Credit',
+                label: l10n.dashOutstandingCredit,
                 value:
                     '${s.totalOutstandingCredit.toStringAsFixed(2)} $currency',
                 icon: Icons.credit_score_outlined,
                 accent: Theme.of(context).colorScheme.error,
               ),
               _KpiCard(
-                label: 'Payments Collected',
+                label: l10n.dashPaymentsCollected,
                 value:
                     '${s.totalPaymentsCollected.toStringAsFixed(2)} $currency',
                 icon: Icons.payments_outlined,
@@ -135,14 +137,14 @@ class _DashboardPageState extends State<DashboardPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Daily Sales ($currency)',
+                          '${l10n.dashDailySalesChart} ($currency)',
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 16),
                         SizedBox(
                           height: 220,
                           child: s.dailySalesSeries.isEmpty
-                              ? const Center(child: Text('No sales data yet'))
+                              ? Center(child: Text(l10n.dashNoSalesYet))
                               : BarChart(
                                   BarChartData(
                                     barGroups: s.dailySalesSeries
@@ -206,14 +208,14 @@ class _DashboardPageState extends State<DashboardPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Top Product Sales ($currency)',
+                          '${l10n.dashTopProductsChart} ($currency)',
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 16),
                         SizedBox(
                           height: 220,
                           child: s.topProductSales.isEmpty
-                              ? const Center(child: Text('No product sales yet'))
+                              ? Center(child: Text(l10n.dashNoProductSales))
                               : BarChart(
                                   BarChartData(
                                     barGroups: s.topProductSales
@@ -286,19 +288,19 @@ class _DashboardPageState extends State<DashboardPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Recent Sales',
+                          l10n.dashRecentSales,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 8),
                         if (s.recentSales.isEmpty)
-                          const Text('No recent sales')
+                          Text(l10n.dashNoRecentSales)
                         else
                           ...s.recentSales.map(
                             (SaleRecord sale) => ListTile(
                               dense: true,
                               title: Text(sale.receiptNumber),
                               subtitle: Text(
-                                sale.customerName ?? 'Walk-in Customer',
+                                sale.customerName ?? l10n.salesWalkInCustomer,
                               ),
                               trailing: Text(
                                 '${sale.totalAmount.toStringAsFixed(2)} $currency',
@@ -319,12 +321,12 @@ class _DashboardPageState extends State<DashboardPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Recent Stock Movements',
+                          l10n.dashRecentMovements,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 8),
                         if (s.recentMovements.isEmpty)
-                          const Text('No stock movements')
+                          Text(l10n.dashNoMovements)
                         else
                           ...s.recentMovements.map(
                             (StockMovement m) => ListTile(
@@ -350,18 +352,20 @@ class _DashboardPageState extends State<DashboardPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Upcoming Payment Deadlines',
+                          l10n.dashUpcomingDeadlines,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 8),
                         if (s.upcomingDeadlines.isEmpty)
-                          const Text('No pending credit deadlines')
+                          Text(l10n.dashNoDeadlines)
                         else
                           ...s.upcomingDeadlines.map(
                             (CreditTransaction c) => ListTile(
                               dense: true,
                               title: Text(c.customerName),
-                              subtitle: Text('Due: ${fmt.format(c.dueDate)}'),
+                              subtitle: Text(
+                                '${l10n.creditDueDate}: ${fmt.format(c.dueDate)}',
+                              ),
                               trailing: Text(
                                 '${c.outstandingBalance.toStringAsFixed(2)} $currency',
                               ),
