@@ -68,6 +68,7 @@
   "authPassword": "Jecha Darbii",
   "authSignInTitle": "Itti fufuuf seeni",
   "authSignInButton": "Seeni",
+  "authRememberMe": "Seenee akkan turu godhi",
   "authInvalidCredentials": "Maqaan fayyadamaa ykn jechi darbii dogoggora",
   "authAccountDisabled": "Herregni kun cufameera",
   "authLogout": "Ba'i",

@@ -68,6 +68,7 @@
   "authPassword": "Furaha Sirta",
   "authSignInTitle": "Soo gal si aad u sii wadato",
   "authSignInButton": "Soo Gal",
+  "authRememberMe": "I xasuusnow markaan soo galo",
   "authInvalidCredentials": "Magaca isticmaalaha ama furaha sirta waa khalad",
   "authAccountDisabled": "Koontadan waa la xiray",
   "authLogout": "Ka Bax",

@@ -512,6 +512,12 @@ abstract class AppLocalizations {
   /// **'Sign In'**
   String get authSignInButton;
 
+  /// No description provided for @authRememberMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep me signed in'**
+  String get authRememberMe;
+
   /// No description provided for @authInvalidCredentials.
   ///
   /// In en, this message translates to:

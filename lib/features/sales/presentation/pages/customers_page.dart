@@ -278,10 +278,13 @@ class _CustomersPageState extends State<CustomersPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Row(
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
             SizedBox(
-              width: 320,
+              width: 280,
               child: TextField(
                 controller: _searchCtrl,
                 decoration: InputDecoration(
@@ -291,7 +294,6 @@ class _CustomersPageState extends State<CustomersPage> {
                 onChanged: (_) => _load(),
               ),
             ),
-            const Spacer(),
             if (canCreate)
               FilledButton.icon(
                 onPressed: () => _showCustomerSheet(),
@@ -309,7 +311,9 @@ class _CustomersPageState extends State<CustomersPage> {
                   : Card(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(16),
-                        child: DataTable(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: DataTable(
                           columns: <DataColumn>[
                             DataColumn(label: Text(l10n.usersFullName)),
                             DataColumn(label: Text(l10n.custPhone)),
@@ -369,6 +373,7 @@ class _CustomersPageState extends State<CustomersPage> {
                         ),
                       ),
                     ),
+                  ),
         ),
       ],
     );

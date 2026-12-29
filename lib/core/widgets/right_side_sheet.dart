@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-/// Displays a modern desktop right-side slide-over panel for forms and details.
+/// Displays a responsive right-side slide-over panel for forms and details.
+/// On narrow/mobile screens, adapts cleanly to the viewport width.
 Future<T?> showRightSideSheet<T>({
   required BuildContext context,
   required String title,
@@ -19,52 +22,60 @@ Future<T?> showRightSideSheet<T>({
       Animation<double> secondaryAnimation,
     ) {
       final ThemeData theme = Theme.of(dialogContext);
+      final double screenWidth = MediaQuery.sizeOf(dialogContext).width;
+      final bool isFullScreen = screenWidth < 520;
+      final double effectiveWidth =
+          isFullScreen ? screenWidth : math.min(width, screenWidth);
+
       return Align(
         alignment: Alignment.centerRight,
         child: Material(
           elevation: 16,
           color: theme.colorScheme.surface,
-          borderRadius: const BorderRadius.horizontal(
-            left: Radius.circular(16),
-          ),
+          borderRadius: isFullScreen
+              ? BorderRadius.zero
+              : const BorderRadius.horizontal(left: Radius.circular(16)),
           clipBehavior: Clip.antiAlias,
           child: SizedBox(
-            width: width,
+            width: effectiveWidth,
             height: double.infinity,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Container(
-                  padding: const EdgeInsets.fromLTRB(24, 18, 16, 18),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: theme.colorScheme.outlineVariant
-                            .withValues(alpha: 0.5),
-                      ),
-                    ),
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+            child: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 12, 14),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          color: theme.colorScheme.outlineVariant
+                              .withValues(alpha: 0.5),
                         ),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => Navigator.of(dialogContext).pop(),
-                      ),
-                    ],
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.of(dialogContext).pop(),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: Builder(builder: builder),
-                ),
-              ],
+                  Expanded(
+                    child: Builder(builder: builder),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

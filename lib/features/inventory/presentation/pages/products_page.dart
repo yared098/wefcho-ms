@@ -594,7 +594,9 @@ class _ProductsPageState extends State<ProductsPage> {
                   : Card(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(16),
-                        child: DataTable(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: DataTable(
                           columns: <DataColumn>[
                             DataColumn(label: Text(l10n.prodName)),
                             DataColumn(label: Text(l10n.prodSku)),
@@ -699,6 +701,7 @@ class _ProductsPageState extends State<ProductsPage> {
                         ),
                       ),
                     ),
+                  ),
         ),
       ],
     );

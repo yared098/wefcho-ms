@@ -220,6 +220,9 @@ class AppLocalizationsOm extends AppLocalizations {
   String get authSignInButton => 'Seeni';
 
   @override
+  String get authRememberMe => 'Seenee akkan turu godhi';
+
+  @override
   String get authInvalidCredentials =>
       'Maqaan fayyadamaa ykn jechi darbii dogoggora';
 

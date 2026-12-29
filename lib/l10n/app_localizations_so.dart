@@ -219,6 +219,9 @@ class AppLocalizationsSo extends AppLocalizations {
   String get authSignInButton => 'Soo Gal';
 
   @override
+  String get authRememberMe => 'I xasuusnow markaan soo galo';
+
+  @override
   String get authInvalidCredentials =>
       'Magaca isticmaalaha ama furaha sirta waa khalad';
 

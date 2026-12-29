@@ -82,6 +82,7 @@
   "authPassword": "Password",
   "authSignInTitle": "Sign in to continue",
   "authSignInButton": "Sign In",
+  "authRememberMe": "Keep me signed in",
   "authInvalidCredentials": "Invalid username or password",
   "authAccountDisabled": "This account is disabled",
   "authLogout": "Logout",

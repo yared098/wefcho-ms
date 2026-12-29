@@ -220,6 +220,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignInButton => 'Sign In';
 
   @override
+  String get authRememberMe => 'Keep me signed in';
+
+  @override
   String get authInvalidCredentials => 'Invalid username or password';
 
   @override

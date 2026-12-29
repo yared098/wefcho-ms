@@ -23,7 +23,7 @@ class _NavItem {
   final String Function(AppLocalizations l10n) labelBuilder;
 }
 
-/// Persistent desktop shell with sidebar navigation and top bar.
+/// Responsive shell: persistent sidebar on wide desktop, drawer on mobile/tablet.
 class DesktopShell extends StatelessWidget {
   const DesktopShell({
     required this.child,
@@ -33,6 +33,8 @@ class DesktopShell extends StatelessWidget {
 
   final Widget child;
   final String currentLocation;
+
+  static const double _desktopBreakpoint = 900;
 
   static final List<_NavItem> _items = <_NavItem>[
     _NavItem(
@@ -115,22 +117,205 @@ class DesktopShell extends StatelessWidget {
     ),
   ];
 
+  Widget _buildSidebarContent(
+    BuildContext context,
+    AppLocalizations l10n,
+    ThemeData theme,
+    AuthState authState,
+    List<_NavItem> visibleItems, {
+    bool closeDrawerOnTap = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          child: Row(
+            children: <Widget>[
+              const AppLogo(size: 40, borderRadius: 10),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      authState is AuthAuthenticated
+                          ? authState.settings.businessName
+                          : l10n.appTitle,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.primary,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.appSubtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Divider(),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            itemCount: visibleItems.length,
+            itemBuilder: (BuildContext context, int index) {
+              final _NavItem item = visibleItems[index];
+              final bool selected = currentLocation.startsWith(item.route);
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: ListTile(
+                  dense: true,
+                  selected: selected,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  selectedTileColor: theme.colorScheme.primaryContainer,
+                  leading: Icon(
+                    item.icon,
+                    size: 20,
+                    color: selected
+                        ? theme.colorScheme.onPrimaryContainer
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                  title: Text(
+                    item.labelBuilder(l10n),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight:
+                          selected ? FontWeight.w600 : FontWeight.normal,
+                      color: selected
+                          ? theme.colorScheme.onPrimaryContainer
+                          : theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  onTap: () {
+                    if (closeDrawerOnTap) {
+                      Navigator.of(context).pop();
+                    }
+                    context.go(item.route);
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildUserMenu(
+    BuildContext context,
+    AppLocalizations l10n,
+    AuthAuthenticated authState,
+    bool compact,
+  ) {
+    return PopupMenuButton<String>(
+      tooltip: authState.user.fullName,
+      onSelected: (String value) async {
+        if (value == 'change_password') {
+          await showDialog<bool>(
+            context: context,
+            builder: (_) => ChangePasswordDialog(userId: authState.user.id),
+          );
+        } else if (value == 'logout') {
+          await context.read<AuthCubit>().logout();
+        }
+      },
+      itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+        PopupMenuItem<String>(
+          enabled: false,
+          child: Text('${authState.user.fullName} (${authState.role.name})'),
+        ),
+        const PopupMenuDivider(),
+        PopupMenuItem<String>(
+          value: 'change_password',
+          child: Text(l10n.authChangePassword),
+        ),
+        PopupMenuItem<String>(
+          value: 'logout',
+          child: Text(l10n.authLogout),
+        ),
+      ],
+      child: compact
+          ? const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8),
+              child: Icon(Icons.account_circle_outlined),
+            )
+          : Chip(
+              avatar: const Icon(Icons.account_circle_outlined),
+              label: Text(authState.user.username),
+              visualDensity: VisualDensity.compact,
+            ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ThemeData theme = Theme.of(context);
     final AuthState authState = context.watch<AuthCubit>().state;
+    final double screenWidth = MediaQuery.sizeOf(context).width;
+    final bool isDesktop = screenWidth >= _desktopBreakpoint;
 
     final List<_NavItem> visibleItems = authState is AuthAuthenticated
         ? _items
-              .where((_NavItem item) => authState.canView(item.moduleKey))
-              .toList()
+            .where((_NavItem item) => authState.canView(item.moduleKey))
+            .toList()
         : _items;
 
     final _NavItem activeItem = visibleItems.firstWhere(
       (item) => currentLocation.startsWith(item.route),
       orElse: () => visibleItems.isNotEmpty ? visibleItems.first : _items.first,
     );
+
+    if (!isDesktop) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(activeItem.labelBuilder(l10n)),
+          actions: <Widget>[
+            IconButton(
+              tooltip: l10n.offlineBadge,
+              icon: Icon(
+                Icons.storage_outlined,
+                color: theme.colorScheme.primary,
+              ),
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.offlineBadge)),
+                );
+              },
+            ),
+            if (authState is AuthAuthenticated)
+              _buildUserMenu(context, l10n, authState, true),
+          ],
+        ),
+        drawer: Drawer(
+          child: SafeArea(
+            child: _buildSidebarContent(
+              context,
+              l10n,
+              theme,
+              authState,
+              visibleItems,
+              closeDrawerOnTap: true,
+            ),
+          ),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(12),
+          child: child,
+        ),
+      );
+    }
 
     return Scaffold(
       body: Row(
@@ -145,91 +330,12 @@ class DesktopShell extends StatelessWidget {
                 ),
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-                  child: Row(
-                    children: <Widget>[
-                      const AppLogo(size: 40, borderRadius: 10),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              authState is AuthAuthenticated
-                                  ? authState.settings.businessName
-                                  : l10n.appTitle,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: theme.colorScheme.primary,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              l10n.appSubtitle,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(),
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    itemCount: visibleItems.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      final _NavItem item = visibleItems[index];
-                      final bool selected =
-                          currentLocation.startsWith(item.route);
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: ListTile(
-                          dense: true,
-                          selected: selected,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          selectedTileColor:
-                              theme.colorScheme.primaryContainer,
-                          leading: Icon(
-                            item.icon,
-                            size: 20,
-                            color: selected
-                                ? theme.colorScheme.onPrimaryContainer
-                                : theme.colorScheme.onSurfaceVariant,
-                          ),
-                          title: Text(
-                            item.labelBuilder(l10n),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: selected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                              color: selected
-                                  ? theme.colorScheme.onPrimaryContainer
-                                  : theme.colorScheme.onSurface,
-                            ),
-                          ),
-                          onTap: () => context.go(item.route),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
+            child: _buildSidebarContent(
+              context,
+              l10n,
+              theme,
+              authState,
+              visibleItems,
             ),
           ),
           Expanded(
@@ -270,44 +376,7 @@ class DesktopShell extends StatelessWidget {
                       ),
                       if (authState is AuthAuthenticated) ...<Widget>[
                         const SizedBox(width: 12),
-                        PopupMenuButton<String>(
-                          tooltip: authState.user.fullName,
-                          onSelected: (String value) async {
-                            if (value == 'change_password') {
-                              await showDialog<bool>(
-                                context: context,
-                                builder: (_) => ChangePasswordDialog(
-                                  userId: authState.user.id,
-                                ),
-                              );
-                            } else if (value == 'logout') {
-                              await context.read<AuthCubit>().logout();
-                            }
-                          },
-                          itemBuilder: (BuildContext context) =>
-                              <PopupMenuEntry<String>>[
-                            PopupMenuItem<String>(
-                              enabled: false,
-                              child: Text(
-                                '${authState.user.fullName} (${authState.role.name})',
-                              ),
-                            ),
-                            const PopupMenuDivider(),
-                            PopupMenuItem<String>(
-                              value: 'change_password',
-                              child: Text(l10n.authChangePassword),
-                            ),
-                            PopupMenuItem<String>(
-                              value: 'logout',
-                              child: Text(l10n.authLogout),
-                            ),
-                          ],
-                          child: Chip(
-                            avatar: const Icon(Icons.account_circle_outlined),
-                            label: Text(authState.user.username),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                        ),
+                        _buildUserMenu(context, l10n, authState, false),
                       ],
                     ],
                   ),

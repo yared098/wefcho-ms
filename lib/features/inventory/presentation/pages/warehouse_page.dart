@@ -306,7 +306,9 @@ class _WarehousePageState extends State<WarehousePage> {
                         ),
                   ),
                   const SizedBox(height: 12),
-                  DataTable(
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: DataTable(
                     columns: <DataColumn>[
                       DataColumn(label: Text(l10n.prodName)),
                       DataColumn(label: Text(l10n.prodSku)),
@@ -362,6 +364,7 @@ class _WarehousePageState extends State<WarehousePage> {
                         ],
                       );
                     }).toList(),
+                  ),
                   ),
                 ],
               ),

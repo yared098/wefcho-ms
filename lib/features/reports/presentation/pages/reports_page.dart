@@ -147,7 +147,9 @@ class _ReportsPageState extends State<ReportsPage> {
                   : Card(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(16),
-                        child: DataTable(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: DataTable(
                           columns: _report!.headers
                               .map((String h) => DataColumn(label: Text(h)))
                               .toList(),
@@ -163,6 +165,7 @@ class _ReportsPageState extends State<ReportsPage> {
                         ),
                       ),
                     ),
+                  ),
         ),
       ],
     );

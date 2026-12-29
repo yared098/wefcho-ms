@@ -58,6 +58,18 @@ class AuthCubit extends Cubit<AuthState> {
     final BusinessSettings settings = await _repository.getBusinessSettings();
     if (!settings.setupCompleted) {
       emit(const AuthNeedsSetup());
+      return;
+    }
+    final AuthSession? remembered =
+        await _repository.restoreRememberedSession();
+    if (remembered != null) {
+      emit(
+        AuthAuthenticated(
+          user: remembered.user,
+          role: remembered.role,
+          settings: remembered.settings,
+        ),
+      );
     } else {
       emit(AuthUnauthenticated(settings: settings));
     }
@@ -93,10 +105,12 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> login({
     required String username,
     required String password,
+    bool rememberMe = true,
   }) async {
     final AuthSession session = await _repository.login(
       username: username,
       password: password,
+      rememberMe: rememberMe,
     );
     emit(
       AuthAuthenticated(
@@ -109,6 +123,8 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> logout() async {
     final AuthState current = state;
+    await _repository.clearRememberedSession();
+    final BusinessSettings settings = await _repository.getBusinessSettings();
     if (current is AuthAuthenticated) {
       await _repository.logAudit(
         userId: current.user.id,
@@ -117,11 +133,8 @@ class AuthCubit extends Cubit<AuthState> {
         entityId: current.user.id,
         details: 'User ${current.user.username} signed out',
       );
-      emit(AuthUnauthenticated(settings: current.settings));
-    } else {
-      final BusinessSettings settings = await _repository.getBusinessSettings();
-      emit(AuthUnauthenticated(settings: settings));
     }
+    emit(AuthUnauthenticated(settings: settings));
   }
 
   Future<void> refreshSettings() async {

@@ -137,6 +137,8 @@ class BusinessSettings extends Equatable {
     required this.autoBackupIntervalHours,
     this.lastBackupAt,
     required this.setupCompleted,
+    this.rememberedUserId,
+    this.lastUsername,
   });
 
   final String businessName;
@@ -151,6 +153,8 @@ class BusinessSettings extends Equatable {
   final int autoBackupIntervalHours;
   final DateTime? lastBackupAt;
   final bool setupCompleted;
+  final int? rememberedUserId;
+  final String? lastUsername;
 
   factory BusinessSettings.fromMap(Map<String, Object?> map) {
     final String? backupRaw = map['last_backup_at'] as String?;
@@ -167,6 +171,8 @@ class BusinessSettings extends Equatable {
       autoBackupIntervalHours: map['auto_backup_interval_hours'] as int? ?? 24,
       lastBackupAt: backupRaw != null ? DateTime.tryParse(backupRaw) : null,
       setupCompleted: (map['setup_completed'] as int? ?? 0) == 1,
+      rememberedUserId: map['remembered_user_id'] as int?,
+      lastUsername: map['last_username'] as String?,
     );
   }
 
@@ -184,6 +190,8 @@ class BusinessSettings extends Equatable {
         autoBackupIntervalHours,
         lastBackupAt,
         setupCompleted,
+        rememberedUserId,
+        lastUsername,
       ];
 }
 

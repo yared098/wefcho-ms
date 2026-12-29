@@ -218,6 +218,9 @@ class AppLocalizationsTi extends AppLocalizations {
   String get authSignInButton => 'እቶ';
 
   @override
+  String get authRememberMe => 'ተኣትየ ክጸንሕ ግበር';
+
+  @override
   String get authInvalidCredentials => 'ስም ተጠቃሚ ወይ መሕለፊ ቃል ጌጋ እዩ';
 
   @override

@@ -218,6 +218,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get authSignInButton => 'ግባ';
 
   @override
+  String get authRememberMe => 'ገብቼ እንድቆይ አድርግ';
+
+  @override
   String get authInvalidCredentials => 'የተጠቃሚ ስም ወይም የይለፍ ቃል የተሳሳተ ነው';
 
   @override

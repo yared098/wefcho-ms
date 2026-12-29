@@ -333,7 +333,9 @@ class _UserManagementPageState extends State<UserManagementPage>
     return Card(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: DataTable(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
           columns: <DataColumn>[
             DataColumn(label: Text(l10n.usersFullName)),
             DataColumn(label: Text(l10n.authUsername)),
@@ -376,6 +378,7 @@ class _UserManagementPageState extends State<UserManagementPage>
               ],
             );
           }).toList(),
+        ),
         ),
       ),
     );
@@ -518,7 +521,9 @@ class _UserManagementPageState extends State<UserManagementPage>
     return Card(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: DataTable(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
           columns: <DataColumn>[
             DataColumn(label: Text(l10n.auditTime)),
             DataColumn(label: Text(l10n.authUsername)),
@@ -535,6 +540,7 @@ class _UserManagementPageState extends State<UserManagementPage>
               ],
             );
           }).toList(),
+        ),
         ),
       ),
     );

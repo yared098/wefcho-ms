@@ -273,7 +273,9 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
                   : Card(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(16),
-                        child: DataTable(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: DataTable(
                           columns: <DataColumn>[
                             DataColumn(label: Text(l10n.navCustomers)),
                             DataColumn(label: Text(l10n.custPhone)),
@@ -331,6 +333,7 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
                         ),
                       ),
                     ),
+                  ),
         ),
       ],
     );

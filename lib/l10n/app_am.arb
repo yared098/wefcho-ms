@@ -68,6 +68,7 @@
   "authPassword": "የይለፍ ቃል",
   "authSignInTitle": "ለመቀጠል ይግቡ",
   "authSignInButton": "ግባ",
+  "authRememberMe": "ገብቼ እንድቆይ አድርግ",
   "authInvalidCredentials": "የተጠቃሚ ስም ወይም የይለፍ ቃል የተሳሳተ ነው",
   "authAccountDisabled": "ይህ መለያ ታግዷል",
   "authLogout": "ውጣ",

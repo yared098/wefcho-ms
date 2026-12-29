@@ -24,8 +24,18 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _rememberMe = true;
   bool _submitting = false;
   String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.settings.lastUsername != null &&
+        widget.settings.lastUsername!.isNotEmpty) {
+      _usernameController.text = widget.settings.lastUsername!;
+    }
+  }
 
   @override
   void dispose() {
@@ -45,6 +55,7 @@ class _LoginPageState extends State<LoginPage> {
       await context.read<AuthCubit>().login(
         username: _usernameController.text,
         password: _passwordController.text,
+        rememberMe: _rememberMe,
       );
     } on AuthException catch (e) {
       if (mounted) {
@@ -164,7 +175,16 @@ class _LoginPageState extends State<LoginPage> {
                             ? l10n.validationRequired
                             : null,
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 8),
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: _rememberMe,
+                        onChanged: (bool? v) =>
+                            setState(() => _rememberMe = v ?? true),
+                        title: Text(l10n.authRememberMe),
+                      ),
+                      const SizedBox(height: 16),
                       FilledButton(
                         onPressed: _submitting ? null : _submit,
                         child: Padding(

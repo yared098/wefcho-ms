@@ -58,14 +58,15 @@ class _NotificationsPageState extends State<NotificationsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Row(
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
           children: <Widget>[
             FilledButton.tonalIcon(
               onPressed: () => _load(evaluate: true),
               icon: const Icon(Icons.sync),
               label: Text(l10n.notifCheckReminders),
             ),
-            const SizedBox(width: 12),
             OutlinedButton.icon(
               onPressed: () async {
                 await _service.markAllAsRead();

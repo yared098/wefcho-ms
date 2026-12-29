@@ -171,6 +171,7 @@ class AuthRepository {
   Future<AuthSession> login({
     required String username,
     required String password,
+    bool rememberMe = true,
   }) async {
     final String normalized = username.trim().toLowerCase();
     final List<Map<String, Object?>> rows = await _db.rawQuery(
@@ -207,9 +208,17 @@ class AuthRepository {
 
     final AppUser user = AppUser.fromMap(row);
     final AppRole role = (await getRoleById(user.roleId))!;
-    final BusinessSettings settings = await getBusinessSettings();
 
     await _db.transaction((Transaction txn) async {
+      await txn.update(
+        'business_settings',
+        <String, Object?>{
+          'remembered_user_id': rememberMe ? user.id : null,
+          'last_username': user.username,
+          'updated_at': DateTime.now().toIso8601String(),
+        },
+        where: 'id = 1',
+      );
       await _insertAuditLog(
         txn,
         userId: user.id,
@@ -220,7 +229,35 @@ class AuthRepository {
       );
     });
 
+    final BusinessSettings settings = await getBusinessSettings();
     return AuthSession(user: user, role: role, settings: settings);
+  }
+
+  /// Restores a remembered local session if `remembered_user_id` is set and active.
+  Future<AuthSession?> restoreRememberedSession() async {
+    final BusinessSettings settings = await getBusinessSettings();
+    final int? userId = settings.rememberedUserId;
+    if (!settings.setupCompleted || userId == null) return null;
+
+    final AppUser? user = await _getUserById(userId);
+    if (user == null || !user.isActive) {
+      await clearRememberedSession();
+      return null;
+    }
+    final AppRole? role = await getRoleById(user.roleId);
+    if (role == null) return null;
+    return AuthSession(user: user, role: role, settings: settings);
+  }
+
+  Future<void> clearRememberedSession() async {
+    await _db.update(
+      'business_settings',
+      <String, Object?>{
+        'remembered_user_id': null,
+        'updated_at': DateTime.now().toIso8601String(),
+      },
+      where: 'id = 1',
+    );
   }
 
   Future<void> changePassword({

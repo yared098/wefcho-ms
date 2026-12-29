@@ -54,8 +54,17 @@ void main() {
     final AuthSession loggedIn = await repo.login(
       username: 'admin',
       password: 'Password123',
+      rememberMe: true,
     );
     expect(loggedIn.user.username, 'admin');
+    expect(loggedIn.settings.rememberedUserId, loggedIn.user.id);
+    expect(loggedIn.settings.lastUsername, 'admin');
+
+    final AuthSession? restored = await repo.restoreRememberedSession();
+    expect(restored?.user.id, loggedIn.user.id);
+
+    await repo.clearRememberedSession();
+    expect(await repo.restoreRememberedSession(), isNull);
 
     expect(
       () => repo.login(username: 'admin', password: 'wrong'),

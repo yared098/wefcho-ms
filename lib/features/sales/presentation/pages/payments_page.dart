@@ -55,7 +55,9 @@ class _PaymentsPageState extends State<PaymentsPage> {
     return Card(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: DataTable(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
           columns: <DataColumn>[
             DataColumn(label: Text(l10n.salesReceiptNumber)),
             DataColumn(label: Text(l10n.commonDate)),
@@ -95,6 +97,7 @@ class _PaymentsPageState extends State<PaymentsPage> {
               ],
             );
           }).toList(),
+        ),
         ),
       ),
     );

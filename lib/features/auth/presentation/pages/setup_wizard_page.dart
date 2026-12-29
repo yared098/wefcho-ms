@@ -76,26 +76,50 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
     final ThemeData theme = Theme.of(context);
     final Locale currentLocale = context.watch<LocaleCubit>().state;
 
+    final bool isNarrow = MediaQuery.sizeOf(context).width < 600;
+
+    Widget pairFields(Widget first, Widget second) {
+      if (isNarrow) {
+        return Column(
+          children: <Widget>[
+            first,
+            const SizedBox(height: 16),
+            second,
+          ],
+        );
+      }
+      return Row(
+        children: <Widget>[
+          Expanded(child: first),
+          const SizedBox(width: 16),
+          Expanded(child: second),
+        ],
+      );
+    }
+
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(isNarrow ? 12 : 24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: Card(
               child: Padding(
-                padding: const EdgeInsets.all(32),
+                padding: EdgeInsets.all(isNarrow ? 20 : 32),
                 child: Form(
                   key: _formKey,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Row(
+                      Wrap(
+                        spacing: 16,
+                        runSpacing: 12,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: <Widget>[
                           const AppLogo(size: 52, borderRadius: 12),
-                          const SizedBox(width: 16),
-                          Expanded(
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 320),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
@@ -161,149 +185,120 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                         ),
                         const SizedBox(height: 16),
                       ],
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: TextFormField(
-                              controller: _businessNameController,
-                              decoration: InputDecoration(
-                                labelText: l10n.setupBusinessName,
-                              ),
-                              validator: (String? v) =>
-                                  (v == null || v.trim().isEmpty)
-                                      ? l10n.validationRequired
-                                      : null,
-                            ),
+                      pairFields(
+                        TextFormField(
+                          controller: _businessNameController,
+                          decoration: InputDecoration(
+                            labelText: l10n.setupBusinessName,
                           ),
-                          const SizedBox(width: 16),
-                          SizedBox(
-                            width: 160,
-                            child: DropdownButtonFormField<String>(
-                              initialValue: _currencyCode,
-                              decoration: InputDecoration(
-                                labelText: l10n.setupCurrency,
-                              ),
-                              items: const <DropdownMenuItem<String>>[
-                                DropdownMenuItem<String>(
-                                  value: 'ETB',
-                                  child: Text('ETB'),
-                                ),
-                                DropdownMenuItem<String>(
-                                  value: 'USD',
-                                  child: Text('USD'),
-                                ),
-                                DropdownMenuItem<String>(
-                                  value: 'EUR',
-                                  child: Text('EUR'),
-                                ),
-                              ],
-                              onChanged: (String? value) {
-                                if (value != null) {
-                                  setState(() => _currencyCode = value);
-                                }
-                              },
-                            ),
+                          validator: (String? v) =>
+                              (v == null || v.trim().isEmpty)
+                                  ? l10n.validationRequired
+                                  : null,
+                        ),
+                        DropdownButtonFormField<String>(
+                          initialValue: _currencyCode,
+                          decoration: InputDecoration(
+                            labelText: l10n.setupCurrency,
                           ),
-                        ],
+                          items: const <DropdownMenuItem<String>>[
+                            DropdownMenuItem<String>(
+                              value: 'ETB',
+                              child: Text('ETB'),
+                            ),
+                            DropdownMenuItem<String>(
+                              value: 'USD',
+                              child: Text('USD'),
+                            ),
+                            DropdownMenuItem<String>(
+                              value: 'EUR',
+                              child: Text('EUR'),
+                            ),
+                          ],
+                          onChanged: (String? value) {
+                            if (value != null) {
+                              setState(() => _currencyCode = value);
+                            }
+                          },
+                        ),
                       ),
                       const SizedBox(height: 16),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: TextFormField(
-                              controller: _phoneController,
-                              decoration: InputDecoration(
-                                labelText: l10n.setupPhoneNumber,
-                                hintText: '09XXXXXXXX',
-                              ),
-                              validator: (String? v) =>
-                                  (v == null || v.trim().length < 9)
-                                      ? l10n.validationPhone
-                                      : null,
-                            ),
+                      pairFields(
+                        TextFormField(
+                          controller: _phoneController,
+                          decoration: InputDecoration(
+                            labelText: l10n.setupPhoneNumber,
+                            hintText: '09XXXXXXXX',
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: TextFormField(
-                              controller: _addressController,
-                              decoration: InputDecoration(
-                                labelText: l10n.setupAddressOptional,
-                              ),
-                            ),
+                          validator: (String? v) =>
+                              (v == null || v.trim().length < 9)
+                                  ? l10n.validationPhone
+                                  : null,
+                        ),
+                        TextFormField(
+                          controller: _addressController,
+                          decoration: InputDecoration(
+                            labelText: l10n.setupAddressOptional,
                           ),
-                        ],
+                        ),
                       ),
                       const Divider(height: 32),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: TextFormField(
-                              controller: _fullNameController,
-                              decoration: InputDecoration(
-                                labelText: l10n.setupAdminFullName,
-                              ),
-                              validator: (String? v) =>
-                                  (v == null || v.trim().isEmpty)
-                                      ? l10n.validationRequired
-                                      : null,
-                            ),
+                      pairFields(
+                        TextFormField(
+                          controller: _fullNameController,
+                          decoration: InputDecoration(
+                            labelText: l10n.setupAdminFullName,
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: TextFormField(
-                              controller: _usernameController,
-                              decoration: InputDecoration(
-                                labelText: l10n.authUsername,
-                              ),
-                              validator: (String? v) =>
-                                  (v == null || v.trim().length < 3)
-                                      ? l10n.validationMinLength(3)
-                                      : null,
-                            ),
+                          validator: (String? v) =>
+                              (v == null || v.trim().isEmpty)
+                                  ? l10n.validationRequired
+                                  : null,
+                        ),
+                        TextFormField(
+                          controller: _usernameController,
+                          decoration: InputDecoration(
+                            labelText: l10n.authUsername,
                           ),
-                        ],
+                          validator: (String? v) =>
+                              (v == null || v.trim().length < 3)
+                                  ? l10n.validationMinLength(3)
+                                  : null,
+                        ),
                       ),
                       const SizedBox(height: 16),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: TextFormField(
-                              controller: _passwordController,
-                              obscureText: _obscurePassword,
-                              decoration: InputDecoration(
-                                labelText: l10n.authPassword,
-                                suffixIcon: IconButton(
-                                  icon: Icon(
-                                    _obscurePassword
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
-                                  ),
-                                  onPressed: () => setState(
-                                    () => _obscurePassword = !_obscurePassword,
-                                  ),
-                                ),
+                      pairFields(
+                        TextFormField(
+                          controller: _passwordController,
+                          obscureText: _obscurePassword,
+                          decoration: InputDecoration(
+                            labelText: l10n.authPassword,
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
                               ),
-                              validator: (String? v) =>
-                                  (v == null || v.length < 6)
-                                      ? l10n.validationMinLength(6)
-                                      : null,
+                              onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: TextFormField(
-                              controller: _confirmPasswordController,
-                              obscureText: _obscurePassword,
-                              decoration: InputDecoration(
-                                labelText: l10n.setupConfirmPassword,
-                              ),
-                              validator: (String? v) =>
-                                  v != _passwordController.text
-                                      ? l10n.validationPasswordMismatch
-                                      : null,
-                            ),
+                          validator: (String? v) =>
+                              (v == null || v.length < 6)
+                                  ? l10n.validationMinLength(6)
+                                  : null,
+                        ),
+                        TextFormField(
+                          controller: _confirmPasswordController,
+                          obscureText: _obscurePassword,
+                          decoration: InputDecoration(
+                            labelText: l10n.setupConfirmPassword,
                           ),
-                        ],
+                          validator: (String? v) =>
+                              v != _passwordController.text
+                                  ? l10n.validationPasswordMismatch
+                                  : null,
+                        ),
                       ),
                       const SizedBox(height: 28),
                       FilledButton.icon(

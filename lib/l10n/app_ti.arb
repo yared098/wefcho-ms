@@ -68,6 +68,7 @@
   "authPassword": "መሕለፊ ቃል",
   "authSignInTitle": "ንምቕጻል እቶ",
   "authSignInButton": "እቶ",
+  "authRememberMe": "ተኣትየ ክጸንሕ ግበር",
   "authInvalidCredentials": "ስም ተጠቃሚ ወይ መሕለፊ ቃል ጌጋ እዩ",
   "authAccountDisabled": "እዚ ሕሳብ ተዓጽዩ እዩ",
   "authLogout": "ውጻእ",

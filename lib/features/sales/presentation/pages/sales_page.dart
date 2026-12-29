@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -28,6 +30,7 @@ class _SalesPageState extends State<SalesPage>
 
   bool _loading = true;
   List<Product> _products = <Product>[];
+  List<ProductCategory> _categories = <ProductCategory>[];
   List<Customer> _customers = <Customer>[];
   List<SaleRecord> _sales = <SaleRecord>[];
 
@@ -38,6 +41,7 @@ class _SalesPageState extends State<SalesPage>
   final TextEditingController _creditReasonCtrl = TextEditingController();
 
   final List<SaleItemInput> _cart = <SaleItemInput>[];
+  int? _selectedCategoryId;
   int? _selectedCustomerId;
   String _paymentMethod = 'cash';
   DateTime _dueDate = DateTime.now().add(const Duration(days: 30));
@@ -64,12 +68,14 @@ class _SalesPageState extends State<SalesPage>
   Future<void> _load() async {
     setState(() => _loading = true);
     final List<Product> products = await _invRepo.listProducts();
+    final List<ProductCategory> categories = await _invRepo.listCategories();
     final List<Customer> customers = await _salesRepo.listCustomers();
     final List<SaleRecord> sales =
         await _salesRepo.listSales(query: _historySearchCtrl.text);
     if (mounted) {
       setState(() {
         _products = products;
+        _categories = categories;
         _customers = customers;
         _sales = sales;
         _loading = false;
@@ -104,6 +110,25 @@ class _SalesPageState extends State<SalesPage>
             quantity: 1,
             unitPrice: p.sellingPrice,
           ),
+        );
+      }
+      _paidCtrl.text = _total.toStringAsFixed(2);
+    });
+  }
+
+  void _updateCartQty(int index, double delta) {
+    setState(() {
+      final SaleItemInput item = _cart[index];
+      final double next = item.quantity + delta;
+      if (next <= 0) {
+        _cart.removeAt(index);
+      } else {
+        _cart[index] = SaleItemInput(
+          productId: item.productId,
+          productName: item.productName,
+          unit: item.unit,
+          quantity: next,
+          unitPrice: item.unitPrice,
         );
       }
       _paidCtrl.text = _total.toStringAsFixed(2);
@@ -178,7 +203,7 @@ class _SalesPageState extends State<SalesPage>
           isScrollable: true,
           tabs: <Tab>[
             Tab(
-              icon: const Icon(Icons.add_shopping_cart),
+              icon: const Icon(Icons.point_of_sale_outlined),
               text: l10n.salesNewSale,
             ),
             Tab(
@@ -187,7 +212,7 @@ class _SalesPageState extends State<SalesPage>
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         Expanded(
           child: _loading
               ? const Center(child: CircularProgressIndicator())
@@ -204,276 +229,530 @@ class _SalesPageState extends State<SalesPage>
   }
 
   Widget _buildPosTab(AppLocalizations l10n, String currency, bool canCreate) {
+    final ThemeData theme = Theme.of(context);
     final String q = _productSearchCtrl.text.trim().toLowerCase();
     final List<Product> filtered = _products.where((Product p) {
+      if (_selectedCategoryId != null && p.categoryId != _selectedCategoryId) {
+        return false;
+      }
       if (q.isEmpty) return true;
       return p.name.toLowerCase().contains(q) ||
-          p.sku.toLowerCase().contains(q);
+          p.sku.toLowerCase().contains(q) ||
+          (p.barcode?.toLowerCase().contains(q) ?? false);
     }).toList();
 
     final double paidVal = double.tryParse(_paidCtrl.text) ?? _total;
-    final bool isCredit = _total - paidVal > 0.009;
+    final double balanceDue = (_total - paidVal).clamp(0, double.infinity);
+    final bool isCredit = balanceDue > 0.009;
+    final bool isWide = MediaQuery.sizeOf(context).width >= 900;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Expanded(
-          flex: 3,
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: <Widget>[
-                  TextField(
-                    controller: _productSearchCtrl,
-                    decoration: InputDecoration(
-                      hintText: l10n.commonSearch,
-                      prefixIcon: const Icon(Icons.search),
+    final Widget productsPanel = Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            TextField(
+              controller: _productSearchCtrl,
+              decoration: InputDecoration(
+                hintText: l10n.commonSearch,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _productSearchCtrl.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _productSearchCtrl.clear();
+                          setState(() {});
+                        },
+                      )
+                    : null,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            if (_categories.isNotEmpty) ...<Widget>[
+              const SizedBox(height: 10),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: <Widget>[
+                    ChoiceChip(
+                      label: Text(l10n.commonAll),
+                      selected: _selectedCategoryId == null,
+                      onSelected: (_) =>
+                          setState(() => _selectedCategoryId = null),
                     ),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: ListView.separated(
+                    const SizedBox(width: 8),
+                    ..._categories.map(
+                      (ProductCategory c) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(c.name),
+                          selected: _selectedCategoryId == c.id,
+                          onSelected: (_) =>
+                              setState(() => _selectedCategoryId = c.id),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            Expanded(
+              child: filtered.isEmpty
+                  ? Center(child: Text(l10n.prodNoProducts))
+                  : GridView.builder(
+                      gridDelegate:
+                          const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 230,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 0.92,
+                      ),
                       itemCount: filtered.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (_, int i) {
+                      itemBuilder: (BuildContext context, int i) {
                         final Product p = filtered[i];
-                        return ListTile(
-                          title: Text(p.name),
-                          subtitle: Text(
-                            '${l10n.prodSku}: ${p.sku} • ${l10n.prodStock}: ${p.currentQuantity} ${p.unit}',
-                          ),
-                          trailing: FilledButton.tonal(
-                            onPressed:
-                                canCreate ? () => _addToCart(p) : null,
-                            child: Text(
-                              '${p.sellingPrice.toStringAsFixed(2)} $currency',
+                        final Color stockColor = p.isOutOfStock
+                            ? theme.colorScheme.error
+                            : p.isLowStock
+                                ? Colors.orange
+                                : Colors.green;
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: canCreate ? () => _addToCart(p) : null,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: theme.colorScheme.outlineVariant
+                                    .withValues(alpha: 0.6),
+                              ),
+                              color: theme.colorScheme.surfaceContainerLowest,
+                            ),
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Row(
+                                  children: <Widget>[
+                                    Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        color: theme
+                                            .colorScheme.primaryContainer
+                                            .withValues(alpha: 0.5),
+                                      ),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: p.imagePath != null &&
+                                              File(p.imagePath!).existsSync()
+                                          ? Image.file(
+                                              File(p.imagePath!),
+                                              fit: BoxFit.cover,
+                                            )
+                                          : Icon(
+                                              Icons.inventory_2_outlined,
+                                              color: theme.colorScheme.primary,
+                                            ),
+                                    ),
+                                    const Spacer(),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            stockColor.withValues(alpha: 0.14),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Text(
+                                        '${p.currentQuantity} ${p.unit}',
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: stockColor,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  p.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  p.sku,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                const Spacer(),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 6,
+                                    horizontal: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: theme.colorScheme.primaryContainer,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      Text(
+                                        '${p.sellingPrice.toStringAsFixed(2)} $currency',
+                                        style: theme.textTheme.labelLarge
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          color: theme
+                                              .colorScheme.onPrimaryContainer,
+                                        ),
+                                      ),
+                                      Icon(
+                                        Icons.add_shopping_cart,
+                                        size: 16,
+                                        color: theme
+                                            .colorScheme.onPrimaryContainer,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         );
                       },
                     ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final Widget cartPanel = Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Icon(
+                  Icons.shopping_cart_outlined,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${l10n.salesCurrentSale} (${_cart.length})',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (_cart.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: () => setState(() {
+                      _cart.clear();
+                      _paidCtrl.clear();
+                    }),
+                    icon: const Icon(Icons.delete_sweep_outlined, size: 18),
+                    label: Text(l10n.commonCancel),
+                  ),
+              ],
+            ),
+            const Divider(),
+            Expanded(
+              child: _cart.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon(
+                            Icons.add_shopping_cart_outlined,
+                            size: 40,
+                            color: theme.colorScheme.outline,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.salesSelectProducts,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.separated(
+                      itemCount: _cart.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (_, int i) {
+                        final SaleItemInput item = _cart[i];
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      item.productName,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${item.unitPrice.toStringAsFixed(2)} $currency / ${item.unit}',
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.remove_circle_outline,
+                                  size: 20,
+                                ),
+                                onPressed: () => _updateCartQty(i, -1),
+                              ),
+                              Text(
+                                '${item.quantity}',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.add_circle_outline,
+                                  size: 20,
+                                ),
+                                onPressed: () => _updateCartQty(i, 1),
+                              ),
+                              SizedBox(
+                                width: 76,
+                                child: Text(
+                                  item.lineTotal.toStringAsFixed(2),
+                                  textAlign: TextAlign.right,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+            ),
+            const Divider(),
+            DropdownButtonFormField<int?>(
+              initialValue: _selectedCustomerId,
+              decoration: InputDecoration(
+                labelText: l10n.salesCustomerRequiredCredit,
+                isDense: true,
+              ),
+              items: <DropdownMenuItem<int?>>[
+                DropdownMenuItem<int?>(
+                  value: null,
+                  child: Text(l10n.salesWalkInCustomer),
+                ),
+                ..._customers.map(
+                  (Customer c) => DropdownMenuItem<int?>(
+                    value: c.id,
+                    child: Text('${c.fullName} (${c.phoneNumber})'),
+                  ),
+                ),
+              ],
+              onChanged: (int? v) => setState(() => _selectedCustomerId = v),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    controller: _discountCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: '${l10n.salesDiscount} ($currency)',
+                      isDense: true,
+                    ),
+                    onChanged: (_) => setState(() {
+                      _paidCtrl.text = _total.toStringAsFixed(2);
+                    }),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: _paidCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: '${l10n.salesPaidAmount} ($currency)',
+                      isDense: true,
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            SegmentedButton<String>(
+              segments: <ButtonSegment<String>>[
+                ButtonSegment<String>(
+                  value: 'cash',
+                  label: Text(l10n.salesCash),
+                  icon: const Icon(Icons.payments_outlined, size: 16),
+                ),
+                ButtonSegment<String>(
+                  value: 'bank_transfer',
+                  label: Text(l10n.salesBankTransfer),
+                  icon: const Icon(Icons.account_balance_outlined, size: 16),
+                ),
+                ButtonSegment<String>(
+                  value: 'other',
+                  label: Text(l10n.salesOther),
+                  icon: const Icon(Icons.more_horiz, size: 16),
+                ),
+              ],
+              selected: <String>{_paymentMethod},
+              onSelectionChanged: (Set<String> s) {
+                if (s.isNotEmpty) setState(() => _paymentMethod = s.first);
+              },
+            ),
+            if (isCredit) ...<Widget>[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: <Widget>[
+                  SizedBox(
+                    width: 200,
+                    child: TextField(
+                      controller: _creditReasonCtrl,
+                      decoration: InputDecoration(
+                        labelText: l10n.salesCreditReason,
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final DateTime? picked = await showDatePicker(
+                        context: context,
+                        initialDate: _dueDate,
+                        firstDate: DateTime.now(),
+                        lastDate:
+                            DateTime.now().add(const Duration(days: 365 * 3)),
+                      );
+                      if (picked != null) {
+                        setState(() => _dueDate = picked);
+                      }
+                    },
+                    icon: const Icon(Icons.calendar_today, size: 16),
+                    label: Text(
+                      '${l10n.creditDueDate}: ${DateFormat('yyyy-MM-dd').format(_dueDate)}',
+                    ),
                   ),
                 ],
               ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          flex: 2,
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
+            ],
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest
+                    .withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(10),
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Text(
-                    '${l10n.salesCurrentSale} (${_cart.length})',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
-                  const SizedBox(height: 8),
-                  Expanded(
-                    child: _cart.isEmpty
-                        ? Center(child: Text(l10n.salesSelectProducts))
-                        : ListView.builder(
-                            itemCount: _cart.length,
-                            itemBuilder: (_, int i) {
-                              final SaleItemInput item = _cart[i];
-                              return ListTile(
-                                dense: true,
-                                title: Text(item.productName),
-                                subtitle: Text(
-                                  '${item.quantity} ${item.unit} × ${item.unitPrice.toStringAsFixed(2)}',
-                                ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    IconButton(
-                                      icon: const Icon(
-                                        Icons.remove_circle_outline,
-                                        size: 18,
-                                      ),
-                                      onPressed: () {
-                                        setState(() {
-                                          if (item.quantity > 1) {
-                                            _cart[i] = SaleItemInput(
-                                              productId: item.productId,
-                                              productName: item.productName,
-                                              unit: item.unit,
-                                              quantity: item.quantity - 1,
-                                              unitPrice: item.unitPrice,
-                                            );
-                                          } else {
-                                            _cart.removeAt(i);
-                                          }
-                                          _paidCtrl.text =
-                                              _total.toStringAsFixed(2);
-                                        });
-                                      },
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(
-                                        Icons.add_circle_outline,
-                                        size: 18,
-                                      ),
-                                      onPressed: () {
-                                        setState(() {
-                                          _cart[i] = SaleItemInput(
-                                            productId: item.productId,
-                                            productName: item.productName,
-                                            unit: item.unit,
-                                            quantity: item.quantity + 1,
-                                            unitPrice: item.unitPrice,
-                                          );
-                                          _paidCtrl.text =
-                                              _total.toStringAsFixed(2);
-                                        });
-                                      },
-                                    ),
-                                    Text(item.lineTotal.toStringAsFixed(2)),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                  const Divider(),
-                  DropdownButtonFormField<int?>(
-                    initialValue: _selectedCustomerId,
-                    decoration: InputDecoration(
-                      labelText: l10n.salesCustomerRequiredCredit,
-                    ),
-                    items: <DropdownMenuItem<int?>>[
-                      DropdownMenuItem<int?>(
-                        value: null,
-                        child: Text(l10n.salesWalkInCustomer),
-                      ),
-                      ..._customers.map(
-                        (Customer c) => DropdownMenuItem<int?>(
-                          value: c.id,
-                          child: Text('${c.fullName} (${c.phoneNumber})'),
-                        ),
-                      ),
-                    ],
-                    onChanged: (int? v) =>
-                        setState(() => _selectedCustomerId = v),
-                  ),
-                  const SizedBox(height: 10),
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Expanded(
-                        child: TextField(
-                          controller: _discountCtrl,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText: '${l10n.salesDiscount} ($currency)',
-                          ),
-                          onChanged: (_) => setState(() {
-                            _paidCtrl.text = _total.toStringAsFixed(2);
-                          }),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextField(
-                          controller: _paidCtrl,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText: '${l10n.salesPaidAmount} ($currency)',
-                          ),
-                          onChanged: (_) => setState(() {}),
+                      Text(l10n.commonTotal),
+                      Text(
+                        '${_total.toStringAsFixed(2)} $currency',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: theme.colorScheme.primary,
                         ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    initialValue: _paymentMethod,
-                    decoration: InputDecoration(
-                      labelText: l10n.salesPaymentMethod,
-                    ),
-                    items: <DropdownMenuItem<String>>[
-                      DropdownMenuItem<String>(
-                        value: 'cash',
-                        child: Text(l10n.salesCash),
-                      ),
-                      DropdownMenuItem<String>(
-                        value: 'bank_transfer',
-                        child: Text(l10n.salesBankTransfer),
-                      ),
-                      DropdownMenuItem<String>(
-                        value: 'other',
-                        child: Text(l10n.salesOther),
-                      ),
-                    ],
-                    onChanged: (String? v) {
-                      if (v != null) setState(() => _paymentMethod = v);
-                    },
                   ),
                   if (isCredit) ...<Widget>[
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 4),
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        Expanded(
-                          child: TextField(
-                            controller: _creditReasonCtrl,
-                            decoration: InputDecoration(
-                              labelText: l10n.salesCreditReason,
-                            ),
-                          ),
+                        Text(
+                          l10n.custOutstanding,
+                          style: TextStyle(color: theme.colorScheme.error),
                         ),
-                        const SizedBox(width: 10),
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            final DateTime? picked = await showDatePicker(
-                              context: context,
-                              initialDate: _dueDate,
-                              firstDate: DateTime.now(),
-                              lastDate: DateTime.now()
-                                  .add(const Duration(days: 365 * 3)),
-                            );
-                            if (picked != null) {
-                              setState(() => _dueDate = picked);
-                            }
-                          },
-                          icon: const Icon(Icons.calendar_today, size: 16),
-                          label: Text(
-                            '${l10n.creditDueDate}: ${DateFormat('yyyy-MM-dd').format(_dueDate)}',
+                        Text(
+                          '${balanceDue.toStringAsFixed(2)} $currency',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.error,
                           ),
                         ),
                       ],
                     ),
                   ],
-                  const SizedBox(height: 12),
-                  Text(
-                    '${l10n.commonTotal}: ${_total.toStringAsFixed(2)} $currency',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                    textAlign: TextAlign.right,
-                  ),
-                  const SizedBox(height: 10),
-                  FilledButton.icon(
-                    onPressed:
-                        canCreate && _cart.isNotEmpty && !_submitting
-                            ? _completeSale
-                            : null,
-                    icon: const Icon(Icons.check_circle_outline),
-                    label: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(l10n.salesCompleteSale),
-                    ),
-                  ),
                 ],
               ),
             ),
-          ),
+            const SizedBox(height: 10),
+            FilledButton.icon(
+              onPressed: canCreate && _cart.isNotEmpty && !_submitting
+                  ? _completeSale
+                  : null,
+              icon: const Icon(Icons.check_circle_outline),
+              label: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(l10n.salesCompleteSale),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
+    );
+
+    if (isWide) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(flex: 3, child: productsPanel),
+          const SizedBox(width: 16),
+          Expanded(flex: 2, child: cartPanel),
+        ],
+      );
+    }
+
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          SizedBox(height: 360, child: productsPanel),
+          const SizedBox(height: 12),
+          SizedBox(height: 520, child: cartPanel),
+        ],
+      ),
     );
   }
 
@@ -488,18 +767,20 @@ class _SalesPageState extends State<SalesPage>
       children: <Widget>[
         Row(
           children: <Widget>[
-            SizedBox(
-              width: 320,
-              child: TextField(
-                controller: _historySearchCtrl,
-                decoration: InputDecoration(
-                  hintText: l10n.commonSearch,
-                  prefixIcon: const Icon(Icons.search),
+            Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
+                child: TextField(
+                  controller: _historySearchCtrl,
+                  decoration: InputDecoration(
+                    hintText: l10n.commonSearch,
+                    prefixIcon: const Icon(Icons.search),
+                  ),
+                  onChanged: (_) => _load(),
                 ),
-                onChanged: (_) => _load(),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             IconButton(
               onPressed: _load,
               icon: const Icon(Icons.refresh),
@@ -514,52 +795,62 @@ class _SalesPageState extends State<SalesPage>
               : Card(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(16),
-                    child: DataTable(
-                      columns: <DataColumn>[
-                        DataColumn(label: Text(l10n.salesReceiptNumber)),
-                        DataColumn(label: Text(l10n.commonDate)),
-                        DataColumn(label: Text(l10n.navCustomers)),
-                        DataColumn(label: Text('${l10n.commonTotal} ($currency)')),
-                        DataColumn(
-                          label: Text('${l10n.salesPaidAmount} ($currency)'),
-                        ),
-                        DataColumn(label: Text(l10n.commonStatus)),
-                        DataColumn(label: Text(l10n.payReceipt)),
-                      ],
-                      rows: _sales.map((SaleRecord s) {
-                        return DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text(s.receiptNumber)),
-                            DataCell(Text(fmt.format(s.saleDate))),
-                            DataCell(
-                              Text(s.customerName ?? l10n.salesWalkInCustomer),
-                            ),
-                            DataCell(Text(s.totalAmount.toStringAsFixed(2))),
-                            DataCell(Text(s.paidAmount.toStringAsFixed(2))),
-                            DataCell(Text(s.paymentStatus.toUpperCase())),
-                            DataCell(
-                              IconButton(
-                                icon: const Icon(Icons.print_outlined),
-                                onPressed: auth is AuthAuthenticated
-                                    ? () async {
-                                        final items =
-                                            await _salesRepo.getSaleItems(s.id);
-                                        final bytes = await PdfReceiptService
-                                            .buildSaleReceipt(
-                                          settings: auth.settings,
-                                          sale: s,
-                                          items: items,
-                                        );
-                                        await Printing.layoutPdf(
-                                          onLayout: (_) async => bytes,
-                                        );
-                                      }
-                                    : null,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: DataTable(
+                        columns: <DataColumn>[
+                          DataColumn(label: Text(l10n.salesReceiptNumber)),
+                          DataColumn(label: Text(l10n.commonDate)),
+                          DataColumn(label: Text(l10n.navCustomers)),
+                          DataColumn(
+                            label: Text('${l10n.commonTotal} ($currency)'),
+                          ),
+                          DataColumn(
+                            label: Text('${l10n.salesPaidAmount} ($currency)'),
+                          ),
+                          DataColumn(label: Text(l10n.commonStatus)),
+                          DataColumn(label: Text(l10n.payReceipt)),
+                        ],
+                        rows: _sales.map((SaleRecord s) {
+                          return DataRow(
+                            cells: <DataCell>[
+                              DataCell(Text(s.receiptNumber)),
+                              DataCell(Text(fmt.format(s.saleDate))),
+                              DataCell(
+                                Text(s.customerName ?? l10n.salesWalkInCustomer),
                               ),
-                            ),
-                          ],
-                        );
-                      }).toList(),
+                              DataCell(Text(s.totalAmount.toStringAsFixed(2))),
+                              DataCell(Text(s.paidAmount.toStringAsFixed(2))),
+                              DataCell(
+                                Chip(
+                                  label: Text(s.paymentStatus.toUpperCase()),
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                              ),
+                              DataCell(
+                                IconButton(
+                                  icon: const Icon(Icons.print_outlined),
+                                  onPressed: auth is AuthAuthenticated
+                                      ? () async {
+                                          final items = await _salesRepo
+                                              .getSaleItems(s.id);
+                                          final bytes = await PdfReceiptService
+                                              .buildSaleReceipt(
+                                            settings: auth.settings,
+                                            sale: s,
+                                            items: items,
+                                          );
+                                          await Printing.layoutPdf(
+                                            onLayout: (_) async => bytes,
+                                          );
+                                        }
+                                      : null,
+                                ),
+                              ),
+                            ],
+                          );
+                        }).toList(),
+                      ),
                     ),
                   ),
                 ),
