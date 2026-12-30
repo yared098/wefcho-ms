@@ -52,10 +52,63 @@ class AppLocalizationsSo extends AppLocalizations {
   String get navUserManagement => 'Maamulka Isticmaalayaasha';
 
   @override
+  String get navPeople => 'Shaqaalaha';
+
+  @override
+  String get navWorkers => 'Shaqaalaha';
+
+  @override
+  String get peopleSubtitle =>
+      'Maamul akoonnada app-ka iyo diiwaannada shaqaalaha';
+
+  @override
+  String get peopleUsersTab => 'Isticmaalayaasha iyo oggolaanshaha';
+
+  @override
+  String get peopleWorkersTab => 'Shaqaalaha iyo xaadiritaanka';
+
+  @override
+  String get peopleAccessDenied => 'Ma lihid oggolaansho aad boggan ku gasho.';
+
+  @override
+  String get customerHubSubtitle =>
+      'Macluumaadka macaamiisha, hadhaaga akoonnada iyo bixinta deynta';
+
+  @override
+  String get customerHubAccessDenied =>
+      'Ma lihid oggolaansho aad ku aragto diiwaannada macaamiisha.';
+
+  @override
   String get navSettings => 'Dejinta';
 
   @override
   String get settingsTitle => 'Dejinta';
+
+  @override
+  String get settingsSubtitle =>
+      'Maamul doorbidyada app-ka, faahfaahinta ganacsiga iyo kaydka';
+
+  @override
+  String get settingsAppearance => 'Muuqaalka iyo luqadda';
+
+  @override
+  String get helpTitle => 'Caawimaad iyo taageero';
+
+  @override
+  String get helpSubtitle =>
+      'I soo xiriir haddii aad u baahan tahay caawimaad app-ka.';
+
+  @override
+  String get helpEmail => 'Iimayl';
+
+  @override
+  String get helpPhone => 'Telefoon';
+
+  @override
+  String get helpCopied => 'Waxaa lagu koobiyeeyay sabuuradda';
+
+  @override
+  String get helpCopy => 'Koobiyee faahfaahinta xiriirka';
 
   @override
   String get settingsLanguage => 'Luqadda';
@@ -103,6 +156,9 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get commonCancel => 'Jooji';
+
+  @override
+  String get commonClear => 'Nadiifi';
 
   @override
   String get commonSearch => 'Raadi';
@@ -196,6 +252,20 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get setupAddressOptional => 'Cinwaanka Ganacsiga (Ikhtiyaari)';
+
+  @override
+  String get setupStorageTitle => 'Goobta xogta app-ka';
+
+  @override
+  String get setupStorageDefault =>
+      'Waxa la isticmaalayaa galka xogta caadiga ah';
+
+  @override
+  String get setupStorageChoose => 'Dooro gal';
+
+  @override
+  String get setupStorageFolderInfo =>
+      'Galka Wefcho-MS ayaa laga dhex abuuri doonaa meesha aad doorato.';
 
   @override
   String get setupAdminFullName => 'Magaca Buuxa ee Maamulaha';

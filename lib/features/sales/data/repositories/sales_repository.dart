@@ -29,10 +29,7 @@ class SalesRepository {
         ? 'WHERE LOWER(c.full_name) LIKE ? OR c.phone_number LIKE ?'
         : '';
     final List<Object?> args = hasQuery
-        ? <Object?>[
-            '%${query.trim().toLowerCase()}%',
-            '%${query.trim()}%',
-          ]
+        ? <Object?>['%${query.trim().toLowerCase()}%', '%${query.trim()}%']
         : <Object?>[];
 
     final List<Map<String, Object?>> rows = await _db.rawQuery('''
@@ -131,8 +128,10 @@ class SalesRepository {
       throw SalesException('At least one product is required');
     }
 
-    final double subtotal =
-        items.fold<double>(0, (double s, SaleItemInput i) => s + i.lineTotal);
+    final double subtotal = items.fold<double>(
+      0,
+      (double s, SaleItemInput i) => s + i.lineTotal,
+    );
     final double totalAmount = (subtotal - discount).clamp(0, double.infinity);
 
     if (paidAmount < 0 || paidAmount > totalAmount + 0.001) {
@@ -146,8 +145,7 @@ class SalesRepository {
     }
 
     final String now = DateTime.now().toIso8601String();
-    final String receiptNumber =
-        'INV-${DateTime.now().millisecondsSinceEpoch}';
+    final String receiptNumber = 'INV-${DateTime.now().millisecondsSinceEpoch}';
     final String paymentStatus = !isCreditSale
         ? 'paid'
         : (paidAmount > 0 ? 'partially_paid' : 'unpaid');
@@ -158,7 +156,9 @@ class SalesRepository {
       // 1. Validate & deduct stock for each item atomically
       for (final SaleItemInput item in items) {
         if (item.quantity <= 0) {
-          throw SalesException('Quantity must be positive for ${item.productName}');
+          throw SalesException(
+            'Quantity must be positive for ${item.productName}',
+          );
         }
         final List<Map<String, Object?>> prodRows = await txn.query(
           'products',
@@ -169,8 +169,8 @@ class SalesRepository {
         if (prodRows.isEmpty) {
           throw SalesException('Product not found: ${item.productName}');
         }
-        final double prevQty =
-            (prodRows.first['current_quantity'] as num).toDouble();
+        final double prevQty = (prodRows.first['current_quantity'] as num)
+            .toDouble();
         final double newQty = prevQty - item.quantity;
         if (newQty < 0 && !allowNegativeStock) {
           throw SalesException(
@@ -219,8 +219,8 @@ class SalesRepository {
           whereArgs: <Object?>[item.productId],
           limit: 1,
         );
-        final double newQty =
-            (prodRows.first['current_quantity'] as num).toDouble();
+        final double newQty = (prodRows.first['current_quantity'] as num)
+            .toDouble();
         final double prevQty = newQty + item.quantity;
 
         await txn.insert('stock_movements', <String, Object?>{
@@ -307,6 +307,7 @@ class SalesRepository {
   Future<List<SaleRecord>> listSales({
     String? query,
     int? customerId,
+    DateTime? date,
     int limit = 200,
   }) async {
     final List<String> conditions = <String>[];
@@ -316,6 +317,10 @@ class SalesRepository {
       conditions.add('s.customer_id = ?');
       args.add(customerId);
     }
+    if (date != null) {
+      conditions.add('date(s.sale_date) = ?');
+      args.add(date.toIso8601String().substring(0, 10));
+    }
     if (query != null && query.trim().isNotEmpty) {
       final String q = '%${query.trim().toLowerCase()}%';
       conditions.add(
@@ -323,8 +328,9 @@ class SalesRepository {
       );
       args.addAll(<Object?>[q, q]);
     }
-    final String where =
-        conditions.isEmpty ? '' : 'WHERE ${conditions.join(' AND ')}';
+    final String where = conditions.isEmpty
+        ? ''
+        : 'WHERE ${conditions.join(' AND ')}';
     args.add(limit);
 
     final List<Map<String, Object?>> rows = await _db.rawQuery('''
@@ -364,8 +370,9 @@ class SalesRepository {
       conditions.add('ct.customer_id = ?');
       args.add(customerId);
     }
-    final String where =
-        conditions.isEmpty ? '' : 'WHERE ${conditions.join(' AND ')}';
+    final String where = conditions.isEmpty
+        ? ''
+        : 'WHERE ${conditions.join(' AND ')}';
 
     final List<Map<String, Object?>> rows = await _db.rawQuery('''
       SELECT ct.*, c.full_name AS customer_name, c.phone_number AS customer_phone,
@@ -377,8 +384,9 @@ class SalesRepository {
       ORDER BY ct.due_date ASC, ct.id DESC
     ''', args);
 
-    final List<CreditTransaction> list =
-        rows.map(CreditTransaction.fromMap).toList();
+    final List<CreditTransaction> list = rows
+        .map(CreditTransaction.fromMap)
+        .toList();
     if (statusFilter != null && statusFilter.isNotEmpty) {
       return list
           .where((CreditTransaction c) => c.status == statusFilter)
@@ -401,8 +409,7 @@ class SalesRepository {
       throw SalesException('Payment amount must be greater than 0');
     }
     final String now = DateTime.now().toIso8601String();
-    final String receiptNumber =
-        'PAY-${DateTime.now().millisecondsSinceEpoch}';
+    final String receiptNumber = 'PAY-${DateTime.now().millisecondsSinceEpoch}';
     late int paymentId;
 
     await _db.transaction((Transaction txn) async {
@@ -416,8 +423,8 @@ class SalesRepository {
         throw SalesException('Credit transaction not found');
       }
       final Map<String, Object?> credit = rows.first;
-      final double outstanding =
-          (credit['outstanding_balance'] as num).toDouble();
+      final double outstanding = (credit['outstanding_balance'] as num)
+          .toDouble();
       final double totalPaid = (credit['total_paid_amount'] as num).toDouble();
       final double totalAmount = (credit['total_amount'] as num).toDouble();
       final int customerId = credit['customer_id'] as int;
@@ -430,10 +437,13 @@ class SalesRepository {
       }
 
       final double newTotalPaid = totalPaid + amount;
-      final double newOutstanding =
-          (totalAmount - newTotalPaid).clamp(0, double.infinity);
-      final String newStatus =
-          newOutstanding <= 0.009 ? 'paid' : 'partially_paid';
+      final double newOutstanding = (totalAmount - newTotalPaid).clamp(
+        0,
+        double.infinity,
+      );
+      final String newStatus = newOutstanding <= 0.009
+          ? 'paid'
+          : 'partially_paid';
 
       paymentId = await txn.insert('payments', <String, Object?>{
         'receipt_number': receiptNumber,
@@ -489,6 +499,8 @@ class SalesRepository {
   Future<List<PaymentRecord>> listPayments({
     int? creditId,
     int? customerId,
+    String? query,
+    DateTime? date,
     int limit = 200,
   }) async {
     final List<String> conditions = <String>[];
@@ -501,8 +513,23 @@ class SalesRepository {
       conditions.add('p.customer_id = ?');
       args.add(customerId);
     }
-    final String where =
-        conditions.isEmpty ? '' : 'WHERE ${conditions.join(' AND ')}';
+    if (date != null) {
+      conditions.add('date(p.payment_date) = ?');
+      args.add(date.toIso8601String().substring(0, 10));
+    }
+    if (query != null && query.trim().isNotEmpty) {
+      final String q = '%${query.trim().toLowerCase()}%';
+      conditions.add('''(
+        LOWER(COALESCE(p.receipt_number, '')) LIKE ? OR
+        LOWER(COALESCE(c.full_name, '')) LIKE ? OR
+        LOWER(COALESCE(p.payment_method, '')) LIKE ? OR
+        LOWER(COALESCE(u.username, '')) LIKE ?
+      )''');
+      args.addAll(<Object?>[q, q, q, q]);
+    }
+    final String where = conditions.isEmpty
+        ? ''
+        : 'WHERE ${conditions.join(' AND ')}';
     args.add(limit);
 
     final List<Map<String, Object?>> rows = await _db.rawQuery('''

@@ -3,6 +3,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'database_migration.dart';
 import 'migrations/migration_v1.dart';
 import 'migrations/migration_v2.dart';
+import 'migrations/migration_v3.dart';
 
 /// Centralized SQLite database manager using `sqflite_common_ffi`.
 ///
@@ -11,13 +12,14 @@ import 'migrations/migration_v2.dart';
 class AppDatabase {
   AppDatabase._(this._db);
 
-  final Database _db;
+  Database _db;
 
   Database get raw => _db;
 
   static final List<DatabaseMigration> _migrations = <DatabaseMigration>[
     MigrationV1(),
     MigrationV2(),
+    MigrationV3(),
   ];
 
   static int get latestVersion =>
@@ -70,4 +72,12 @@ class AppDatabase {
   }
 
   Future<void> close() => _db.close();
+
+  /// Switches all repositories sharing this manager to another copied database.
+  Future<void> switchTo(String path) async {
+    final AppDatabase replacement = await AppDatabase.open(path: path);
+    final Database previous = _db;
+    _db = replacement._db;
+    await previous.close();
+  }
 }

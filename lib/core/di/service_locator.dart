@@ -8,6 +8,7 @@ import '../../features/notifications/data/notification_service.dart';
 import '../../features/reports/data/reports_repository.dart';
 import '../../features/sales/data/repositories/sales_repository.dart';
 import '../../features/settings/data/backup_service.dart';
+import '../../features/workers/data/workers_repository.dart';
 import '../database/app_database.dart';
 import '../localization/locale_cubit.dart';
 import '../storage/app_preferences_repository.dart';
@@ -52,6 +53,10 @@ Future<void> configureDependencies() async {
 
   sl.registerLazySingleton<SalesRepository>(
     () => SalesRepository(sl<AppDatabase>()),
+  );
+
+  sl.registerLazySingleton<WorkersRepository>(
+    () => WorkersRepository(sl<AppDatabase>(), sl<AppStoragePaths>()),
   );
 
   sl.registerLazySingleton<DashboardRepository>(

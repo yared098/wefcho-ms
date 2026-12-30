@@ -40,6 +40,11 @@ Wefcho-MS is a desktop application built with Flutter that lets shops, warehouse
 - Secure login with hashed passwords
 - Account enable / disable
 
+### Workers & attendance
+- Keep employee records separately from application login accounts, with job title, monthly salary, optional phone, and optional photo
+- Record daily present or absent attendance by date
+- Estimate monthly pay by deducting monthly salary ÷ calendar days in the month for each recorded absence
+
 ### 🌍 Localization — 5 languages
 
 Wefcho-MS speaks **Ethiopia's main languages**. The entire UI can be switched live from the Login screen or **Settings → Language** — no restart needed.

@@ -15,10 +15,12 @@ class _NavItem {
     required this.moduleKey,
     required this.icon,
     required this.labelBuilder,
+    this.alsoRequiresModule,
   });
 
   final String route;
   final String moduleKey;
+  final String? alsoRequiresModule;
   final IconData icon;
   final String Function(AppLocalizations l10n) labelBuilder;
 }
@@ -50,12 +52,6 @@ class DesktopShell extends StatelessWidget {
       labelBuilder: (l) => l.navProducts,
     ),
     _NavItem(
-      route: AppRoutes.categories,
-      moduleKey: AppModules.categories,
-      icon: Icons.category_outlined,
-      labelBuilder: (l) => l.navCategories,
-    ),
-    _NavItem(
       route: AppRoutes.warehouse,
       moduleKey: AppModules.warehouse,
       icon: Icons.warehouse_outlined,
@@ -76,14 +72,9 @@ class DesktopShell extends StatelessWidget {
     _NavItem(
       route: AppRoutes.customers,
       moduleKey: AppModules.customers,
+      alsoRequiresModule: AppModules.customerCredits,
       icon: Icons.people_outline,
       labelBuilder: (l) => l.navCustomers,
-    ),
-    _NavItem(
-      route: AppRoutes.customerCredits,
-      moduleKey: AppModules.customerCredits,
-      icon: Icons.credit_score_outlined,
-      labelBuilder: (l) => l.navCustomerCredits,
     ),
     _NavItem(
       route: AppRoutes.payments,
@@ -92,22 +83,16 @@ class DesktopShell extends StatelessWidget {
       labelBuilder: (l) => l.navPayments,
     ),
     _NavItem(
-      route: AppRoutes.reports,
-      moduleKey: AppModules.reports,
-      icon: Icons.assessment_outlined,
-      labelBuilder: (l) => l.navReports,
-    ),
-    _NavItem(
-      route: AppRoutes.notifications,
-      moduleKey: AppModules.notifications,
-      icon: Icons.notifications_outlined,
-      labelBuilder: (l) => l.navNotifications,
-    ),
-    _NavItem(
       route: AppRoutes.userManagement,
       moduleKey: AppModules.userManagement,
       icon: Icons.manage_accounts_outlined,
       labelBuilder: (l) => l.navUserManagement,
+    ),
+    _NavItem(
+      route: AppRoutes.workers,
+      moduleKey: AppModules.workers,
+      icon: Icons.badge_outlined,
+      labelBuilder: (l) => l.navWorkers,
     ),
     _NavItem(
       route: AppRoutes.settings,
@@ -170,7 +155,10 @@ class DesktopShell extends StatelessWidget {
             itemCount: visibleItems.length,
             itemBuilder: (BuildContext context, int index) {
               final _NavItem item = visibleItems[index];
-              final bool selected = currentLocation.startsWith(item.route);
+              final bool selected =
+                  currentLocation.startsWith(item.route) ||
+                  (item.route == AppRoutes.customers &&
+                      currentLocation.startsWith(AppRoutes.customerCredits));
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: ListTile(
@@ -190,8 +178,9 @@ class DesktopShell extends StatelessWidget {
                   title: Text(
                     item.labelBuilder(l10n),
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight:
-                          selected ? FontWeight.w600 : FontWeight.normal,
+                      fontWeight: selected
+                          ? FontWeight.w600
+                          : FontWeight.normal,
                       color: selected
                           ? theme.colorScheme.onPrimaryContainer
                           : theme.colorScheme.onSurface,
@@ -240,10 +229,7 @@ class DesktopShell extends StatelessWidget {
           value: 'change_password',
           child: Text(l10n.authChangePassword),
         ),
-        PopupMenuItem<String>(
-          value: 'logout',
-          child: Text(l10n.authLogout),
-        ),
+        PopupMenuItem<String>(value: 'logout', child: Text(l10n.authLogout)),
       ],
       child: compact
           ? const Padding(
@@ -268,12 +254,20 @@ class DesktopShell extends StatelessWidget {
 
     final List<_NavItem> visibleItems = authState is AuthAuthenticated
         ? _items
-            .where((_NavItem item) => authState.canView(item.moduleKey))
-            .toList()
+              .where(
+                (_NavItem item) =>
+                    authState.canView(item.moduleKey) ||
+                    (item.alsoRequiresModule != null &&
+                        authState.canView(item.alsoRequiresModule!)),
+              )
+              .toList()
         : _items;
 
     final _NavItem activeItem = visibleItems.firstWhere(
-      (item) => currentLocation.startsWith(item.route),
+      (item) =>
+          currentLocation.startsWith(item.route) ||
+          (item.route == AppRoutes.products &&
+              currentLocation.startsWith(AppRoutes.categories)),
       orElse: () => visibleItems.isNotEmpty ? visibleItems.first : _items.first,
     );
 
@@ -289,9 +283,8 @@ class DesktopShell extends StatelessWidget {
                 color: theme.colorScheme.primary,
               ),
               onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.offlineBadge)),
-                );
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(l10n.offlineBadge)));
               },
             ),
             if (authState is AuthAuthenticated)
@@ -310,10 +303,7 @@ class DesktopShell extends StatelessWidget {
             ),
           ),
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(12),
-          child: child,
-        ),
+        body: Padding(padding: const EdgeInsets.all(12), child: child),
       );
     }
 
@@ -326,7 +316,9 @@ class DesktopShell extends StatelessWidget {
               color: theme.colorScheme.surface,
               border: Border(
                 right: BorderSide(
-                  color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  color: theme.colorScheme.outlineVariant.withValues(
+                    alpha: 0.5,
+                  ),
                 ),
               ),
             ),
@@ -348,8 +340,9 @@ class DesktopShell extends StatelessWidget {
                     color: theme.colorScheme.surface,
                     border: Border(
                       bottom: BorderSide(
-                        color: theme.colorScheme.outlineVariant
-                            .withValues(alpha: 0.5),
+                        color: theme.colorScheme.outlineVariant.withValues(
+                          alpha: 0.5,
+                        ),
                       ),
                     ),
                   ),

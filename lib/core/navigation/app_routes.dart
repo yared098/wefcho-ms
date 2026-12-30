@@ -1,4 +1,4 @@
-/// Route paths for all 13 Wefcho-MS desktop navigation modules.
+/// Route paths for Wefcho-MS desktop navigation modules.
 class AppRoutes {
   AppRoutes._();
 
@@ -16,5 +16,7 @@ class AppRoutes {
   static const String reports = '/reports';
   static const String notifications = '/notifications';
   static const String userManagement = '/users';
+  static const String workers = '/workers';
+  static const String people = '/people';
   static const String settings = '/settings';
 }

@@ -188,6 +188,54 @@ abstract class AppLocalizations {
   /// **'User Management'**
   String get navUserManagement;
 
+  /// No description provided for @navPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get navPeople;
+
+  /// No description provided for @navWorkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Workers'**
+  String get navWorkers;
+
+  /// No description provided for @peopleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage application accounts and employee records'**
+  String get peopleSubtitle;
+
+  /// No description provided for @peopleUsersTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Users & access'**
+  String get peopleUsersTab;
+
+  /// No description provided for @peopleWorkersTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Workers & attendance'**
+  String get peopleWorkersTab;
+
+  /// No description provided for @peopleAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to this page.'**
+  String get peopleAccessDenied;
+
+  /// No description provided for @customerHubSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer profiles, account balances, and credit payments'**
+  String get customerHubSubtitle;
+
+  /// No description provided for @customerHubAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to customer records.'**
+  String get customerHubAccessDenied;
+
   /// No description provided for @navSettings.
   ///
   /// In en, this message translates to:
@@ -199,6 +247,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settingsTitle;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage app preferences, business details, and backups'**
+  String get settingsSubtitle;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & language'**
+  String get settingsAppearance;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & support'**
+  String get helpTitle;
+
+  /// No description provided for @helpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact me if you need help with the app.'**
+  String get helpSubtitle;
+
+  /// No description provided for @helpEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get helpEmail;
+
+  /// No description provided for @helpPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get helpPhone;
+
+  /// No description provided for @helpCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get helpCopied;
+
+  /// No description provided for @helpCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy contact detail'**
+  String get helpCopy;
 
   /// No description provided for @settingsLanguage.
   ///
@@ -289,6 +385,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get commonCancel;
+
+  /// No description provided for @commonClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get commonClear;
 
   /// No description provided for @commonSearch.
   ///
@@ -469,6 +571,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Business Address (Optional)'**
   String get setupAddressOptional;
+
+  /// No description provided for @setupStorageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App data location'**
+  String get setupStorageTitle;
+
+  /// No description provided for @setupStorageDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Using the default app data folder'**
+  String get setupStorageDefault;
+
+  /// No description provided for @setupStorageChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get setupStorageChoose;
+
+  /// No description provided for @setupStorageFolderInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'A Wefcho-MS folder will be created inside your selection.'**
+  String get setupStorageFolderInfo;
 
   /// No description provided for @setupAdminFullName.
   ///

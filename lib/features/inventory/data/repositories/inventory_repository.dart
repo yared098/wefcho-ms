@@ -7,6 +7,7 @@ import 'package:wefcho_ms/features/inventory/domain/entities/inventory_entities.
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/storage/app_storage_paths.dart';
+
 // import '../../domain/entities/inventory_entities.dart';
 
 class InventoryException implements Exception {
@@ -131,7 +132,10 @@ class InventoryRepository {
     }
     final String ext = p.extension(sourceFilePath).toLowerCase();
     final String fileName = '${_uuid.v4()}${ext.isEmpty ? '.png' : ext}';
-    final String targetPath = p.join(_storagePaths.productImagesDir.path, fileName);
+    final String targetPath = p.join(
+      _storagePaths.productImagesDir.path,
+      fileName,
+    );
     await source.copy(targetPath);
     return targetPath;
   }
@@ -161,8 +165,9 @@ class InventoryRepository {
       args.addAll(<Object?>[q, q, q]);
     }
 
-    final String whereClause =
-        conditions.isEmpty ? '' : 'WHERE ${conditions.join(' AND ')}';
+    final String whereClause = conditions.isEmpty
+        ? ''
+        : 'WHERE ${conditions.join(' AND ')}';
 
     final List<Map<String, Object?>> rows = await _db.rawQuery('''
       SELECT p.*, c.name AS category_name
@@ -416,8 +421,7 @@ class InventoryRepository {
         throw InventoryException('Product not found');
       }
 
-      final double prevQty =
-          (rows.first['current_quantity'] as num).toDouble();
+      final double prevQty = (rows.first['current_quantity'] as num).toDouble();
       double added = 0;
       double removed = 0;
       late double newQty;
@@ -457,10 +461,7 @@ class InventoryRepository {
 
       await txn.update(
         'products',
-        <String, Object?>{
-          'current_quantity': newQty,
-          'updated_at': now,
-        },
+        <String, Object?>{'current_quantity': newQty, 'updated_at': now},
         where: 'id = ?',
         whereArgs: <Object?>[productId],
       );
@@ -493,6 +494,8 @@ class InventoryRepository {
   Future<List<StockMovement>> listStockMovements({
     int? productId,
     String? movementType,
+    String? query,
+    DateTime? date,
     int limit = 200,
   }) async {
     final List<String> conditions = <String>[];
@@ -506,9 +509,24 @@ class InventoryRepository {
       conditions.add('m.movement_type = ?');
       args.add(movementType);
     }
+    if (date != null) {
+      conditions.add('date(m.created_at) = ?');
+      args.add(date.toIso8601String().substring(0, 10));
+    }
+    if (query != null && query.trim().isNotEmpty) {
+      final String q = '%${query.trim().toLowerCase()}%';
+      conditions.add('''(
+        LOWER(p.name) LIKE ? OR LOWER(p.sku) LIKE ? OR
+        LOWER(COALESCE(m.movement_type, '')) LIKE ? OR
+        LOWER(COALESCE(m.reason, '')) LIKE ? OR
+        LOWER(COALESCE(u.username, '')) LIKE ?
+      )''');
+      args.addAll(<Object?>[q, q, q, q, q]);
+    }
 
-    final String whereClause =
-        conditions.isEmpty ? '' : 'WHERE ${conditions.join(' AND ')}';
+    final String whereClause = conditions.isEmpty
+        ? ''
+        : 'WHERE ${conditions.join(' AND ')}';
     args.add(limit);
 
     final List<Map<String, Object?>> rows = await _db.rawQuery('''
@@ -565,4 +583,3 @@ class InventoryRepository {
     });
   }
 }
-

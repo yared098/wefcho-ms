@@ -52,10 +52,58 @@ class AppLocalizationsAm extends AppLocalizations {
   String get navUserManagement => 'የተጠቃሚዎች አስተዳደር';
 
   @override
+  String get navPeople => 'ሰዎች';
+
+  @override
+  String get navWorkers => 'ሰራተኞች';
+
+  @override
+  String get peopleSubtitle => 'የመተግበሪያ መለያዎችን እና የሰራተኞች መረጃን ያስተዳድሩ';
+
+  @override
+  String get peopleUsersTab => 'ተጠቃሚዎች እና ፈቃዶች';
+
+  @override
+  String get peopleWorkersTab => 'ሰራተኞች እና ተገኝነት';
+
+  @override
+  String get peopleAccessDenied => 'ወደዚህ ገጽ የመግባት ፈቃድ የለዎትም።';
+
+  @override
+  String get customerHubSubtitle => 'የደንበኞች መገለጫ፣ የሂሳብ ቀሪ እና የብድር ክፍያዎች';
+
+  @override
+  String get customerHubAccessDenied => 'የደንበኛ መረጃን የማየት ፈቃድ የለዎትም።';
+
+  @override
   String get navSettings => 'ቅንብሮች';
 
   @override
   String get settingsTitle => 'ቅንብሮች';
+
+  @override
+  String get settingsSubtitle => 'የመተግበሪያ ምርጫዎችን፣ የንግድ መረጃን እና ባክአፖችን ያስተዳድሩ';
+
+  @override
+  String get settingsAppearance => 'ገጽታ እና ቋንቋ';
+
+  @override
+  String get helpTitle => 'እገዛ እና ድጋፍ';
+
+  @override
+  String get helpSubtitle => 'በመተግበሪያው ላይ እገዛ ከፈለጉ ያግኙኝ።';
+
+  @override
+  String get helpEmail => 'ኢሜይል';
+
+  @override
+  String get helpPhone => 'ስልክ';
+
+  @override
+  String get helpCopied => 'ወደ ቅንጥብ ሰሌዳ ተቀድቷል';
+
+  @override
+  String get helpCopy => 'የእውቂያ መረጃን ቅዳ';
 
   @override
   String get settingsLanguage => 'ቋንቋ';
@@ -103,6 +151,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get commonCancel => 'ሰርዝ';
+
+  @override
+  String get commonClear => 'አጽዳ';
 
   @override
   String get commonSearch => 'ፈልግ';
@@ -195,6 +246,18 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get setupAddressOptional => 'የንግድ አድራሻ (አማራጭ)';
+
+  @override
+  String get setupStorageTitle => 'የመተግበሪያ ውሂብ ቦታ';
+
+  @override
+  String get setupStorageDefault => 'ነባሪውን የመተግበሪያ ውሂብ አቃፊ ይጠቀማል';
+
+  @override
+  String get setupStorageChoose => 'አቃፊ ይምረጡ';
+
+  @override
+  String get setupStorageFolderInfo => 'በመረጡት ቦታ ውስጥ Wefcho-MS አቃፊ ይፈጠራል።';
 
   @override
   String get setupAdminFullName => 'የአስተዳዳሪ ሙሉ ስም';

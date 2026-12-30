@@ -52,10 +52,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navUserManagement => 'User Management';
 
   @override
+  String get navPeople => 'People';
+
+  @override
+  String get navWorkers => 'Workers';
+
+  @override
+  String get peopleSubtitle =>
+      'Manage application accounts and employee records';
+
+  @override
+  String get peopleUsersTab => 'Users & access';
+
+  @override
+  String get peopleWorkersTab => 'Workers & attendance';
+
+  @override
+  String get peopleAccessDenied => 'You do not have access to this page.';
+
+  @override
+  String get customerHubSubtitle =>
+      'Customer profiles, account balances, and credit payments';
+
+  @override
+  String get customerHubAccessDenied =>
+      'You do not have access to customer records.';
+
+  @override
   String get navSettings => 'Settings';
 
   @override
   String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSubtitle =>
+      'Manage app preferences, business details, and backups';
+
+  @override
+  String get settingsAppearance => 'Appearance & language';
+
+  @override
+  String get helpTitle => 'Help & support';
+
+  @override
+  String get helpSubtitle => 'Contact me if you need help with the app.';
+
+  @override
+  String get helpEmail => 'Email';
+
+  @override
+  String get helpPhone => 'Phone';
+
+  @override
+  String get helpCopied => 'Copied to clipboard';
+
+  @override
+  String get helpCopy => 'Copy contact detail';
 
   @override
   String get settingsLanguage => 'Language';
@@ -104,6 +156,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonCancel => 'Cancel';
+
+  @override
+  String get commonClear => 'Clear';
 
   @override
   String get commonSearch => 'Search';
@@ -197,6 +252,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupAddressOptional => 'Business Address (Optional)';
+
+  @override
+  String get setupStorageTitle => 'App data location';
+
+  @override
+  String get setupStorageDefault => 'Using the default app data folder';
+
+  @override
+  String get setupStorageChoose => 'Choose folder';
+
+  @override
+  String get setupStorageFolderInfo =>
+      'A Wefcho-MS folder will be created inside your selection.';
 
   @override
   String get setupAdminFullName => 'Administrator Full Name';

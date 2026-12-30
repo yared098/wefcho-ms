@@ -45,6 +45,7 @@ class _SalesPageState extends State<SalesPage>
   int? _selectedCustomerId;
   String _paymentMethod = 'cash';
   DateTime _dueDate = DateTime.now().add(const Duration(days: 30));
+  DateTime? _historyDate;
   bool _submitting = false;
 
   @override
@@ -70,8 +71,10 @@ class _SalesPageState extends State<SalesPage>
     final List<Product> products = await _invRepo.listProducts();
     final List<ProductCategory> categories = await _invRepo.listCategories();
     final List<Customer> customers = await _salesRepo.listCustomers();
-    final List<SaleRecord> sales =
-        await _salesRepo.listSales(query: _historySearchCtrl.text);
+    final List<SaleRecord> sales = await _salesRepo.listSales(
+      query: _historySearchCtrl.text,
+      date: _historyDate,
+    );
     if (mounted) {
       setState(() {
         _products = products;
@@ -89,8 +92,7 @@ class _SalesPageState extends State<SalesPage>
   double get _total => (_subtotal - _discount).clamp(0, double.infinity);
 
   void _addToCart(Product p) {
-    final int idx =
-        _cart.indexWhere((SaleItemInput i) => i.productId == p.id);
+    final int idx = _cart.indexWhere((SaleItemInput i) => i.productId == p.id);
     setState(() {
       if (idx >= 0) {
         final SaleItemInput existing = _cart[idx];
@@ -166,9 +168,8 @@ class _SalesPageState extends State<SalesPage>
         });
         await _load();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(sale.receiptNumber)),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(sale.receiptNumber)));
           final bytes = await PdfReceiptService.buildSaleReceipt(
             settings: auth.settings,
             sale: sale,
@@ -180,9 +181,8 @@ class _SalesPageState extends State<SalesPage>
     } catch (e) {
       if (mounted) {
         setState(() => _submitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.toString())));
       }
     }
   }
@@ -193,38 +193,49 @@ class _SalesPageState extends State<SalesPage>
     final AuthState auth = context.watch<AuthCubit>().state;
     final bool canCreate =
         auth is AuthAuthenticated && auth.canCreate(AppModules.sales);
-    final String currency =
-        auth is AuthAuthenticated ? auth.settings.currencyCode : 'ETB';
+    final String currency = auth is AuthAuthenticated
+        ? auth.settings.currencyCode
+        : 'ETB';
 
-    return Column(
-      children: <Widget>[
-        TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          tabs: <Tab>[
-            Tab(
-              icon: const Icon(Icons.point_of_sale_outlined),
-              text: l10n.salesNewSale,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+      child: Column(
+        children: <Widget>[
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                indicatorSize: TabBarIndicatorSize.tab,
+                tabs: <Tab>[
+                  Tab(
+                    icon: const Icon(Icons.point_of_sale_outlined),
+                    text: l10n.salesNewSale,
+                  ),
+                  Tab(
+                    icon: const Icon(Icons.receipt_long_outlined),
+                    text: l10n.salesHistory,
+                  ),
+                ],
+              ),
             ),
-            Tab(
-              icon: const Icon(Icons.receipt_long_outlined),
-              text: l10n.salesHistory,
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Expanded(
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : TabBarView(
-                  controller: _tabController,
-                  children: <Widget>[
-                    _buildPosTab(l10n, currency, canCreate),
-                    _buildHistoryTab(l10n, currency, auth),
-                  ],
-                ),
-        ),
-      ],
+          ),
+          const SizedBox(height: 14),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : TabBarView(
+                    controller: _tabController,
+                    children: <Widget>[
+                      _buildPosTab(l10n, currency, canCreate),
+                      _buildHistoryTab(l10n, currency, auth),
+                    ],
+                  ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -301,134 +312,80 @@ class _SalesPageState extends State<SalesPage>
             Expanded(
               child: filtered.isEmpty
                   ? Center(child: Text(l10n.prodNoProducts))
-                  : GridView.builder(
-                      gridDelegate:
-                          const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 230,
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: 0.92,
-                      ),
+                  : ListView.separated(
+                      padding: const EdgeInsets.only(bottom: 4),
                       itemCount: filtered.length,
+                      separatorBuilder: (_, __) => const Divider(height: 1),
                       itemBuilder: (BuildContext context, int i) {
                         final Product p = filtered[i];
                         final Color stockColor = p.isOutOfStock
                             ? theme.colorScheme.error
                             : p.isLowStock
-                                ? Colors.orange
-                                : Colors.green;
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(12),
+                            ? Colors.orange
+                            : Colors.green;
+                        return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                           onTap: canCreate ? () => _addToCart(p) : null,
-                          child: Container(
+                          leading: Container(
+                            width: 48,
+                            height: 48,
+                            clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: theme.colorScheme.outlineVariant
-                                    .withValues(alpha: 0.6),
+                              color: theme.colorScheme.primaryContainer
+                                  .withValues(alpha: 0.5),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child:
+                                p.imagePath != null &&
+                                    File(p.imagePath!).existsSync()
+                                ? Image.file(
+                                    File(p.imagePath!),
+                                    fit: BoxFit.cover,
+                                  )
+                                : Icon(
+                                    Icons.inventory_2_outlined,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                          ),
+                          title: Text(
+                            p.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '${p.sku} · ${p.currentQuantity} ${p.unit}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: stockColor,
+                            ),
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${p.sellingPrice.toStringAsFixed(2)} $currency',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.primary,
+                                ),
                               ),
-                              color: theme.colorScheme.surfaceContainerLowest,
-                            ),
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Row(
-                                  children: <Widget>[
-                                    Container(
-                                      width: 44,
-                                      height: 44,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(8),
-                                        color: theme
-                                            .colorScheme.primaryContainer
-                                            .withValues(alpha: 0.5),
-                                      ),
-                                      clipBehavior: Clip.antiAlias,
-                                      child: p.imagePath != null &&
-                                              File(p.imagePath!).existsSync()
-                                          ? Image.file(
-                                              File(p.imagePath!),
-                                              fit: BoxFit.cover,
-                                            )
-                                          : Icon(
-                                              Icons.inventory_2_outlined,
-                                              color: theme.colorScheme.primary,
-                                            ),
-                                    ),
-                                    const Spacer(),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 3,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color:
-                                            stockColor.withValues(alpha: 0.14),
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      child: Text(
-                                        '${p.currentQuantity} ${p.unit}',
-                                        style: theme.textTheme.labelSmall
-                                            ?.copyWith(
-                                          color: stockColor,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                              if (canCreate)
+                                IconButton(
+                                  tooltip: l10n.commonAdd,
+                                  onPressed: () => _addToCart(p),
+                                  icon: const Icon(Icons.add_circle_outline),
                                 ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  p.name,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  p.sku,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                const Spacer(),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 6,
-                                    horizontal: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.primaryContainer,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: <Widget>[
-                                      Text(
-                                        '${p.sellingPrice.toStringAsFixed(2)} $currency',
-                                        style: theme.textTheme.labelLarge
-                                            ?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: theme
-                                              .colorScheme.onPrimaryContainer,
-                                        ),
-                                      ),
-                                      Icon(
-                                        Icons.add_shopping_cart,
-                                        size: 16,
-                                        color: theme
-                                            .colorScheme.onPrimaryContainer,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
+                            ],
                           ),
                         );
                       },
@@ -510,16 +467,17 @@ class _SalesPageState extends State<SalesPage>
                                       item.productName,
                                       style: theme.textTheme.bodyMedium
                                           ?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                     Text(
                                       '${item.unitPrice.toStringAsFixed(2)} $currency / ${item.unit}',
                                       style: theme.textTheme.bodySmall
                                           ?.copyWith(
-                                        color:
-                                            theme.colorScheme.onSurfaceVariant,
-                                      ),
+                                            color: theme
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -657,8 +615,9 @@ class _SalesPageState extends State<SalesPage>
                         context: context,
                         initialDate: _dueDate,
                         firstDate: DateTime.now(),
-                        lastDate:
-                            DateTime.now().add(const Duration(days: 365 * 3)),
+                        lastDate: DateTime.now().add(
+                          const Duration(days: 365 * 3),
+                        ),
                       );
                       if (picked != null) {
                         setState(() => _dueDate = picked);
@@ -676,8 +635,9 @@ class _SalesPageState extends State<SalesPage>
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest
-                    .withValues(alpha: 0.45),
+                color: theme.colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.45,
+                ),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
@@ -765,28 +725,65 @@ class _SalesPageState extends State<SalesPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 320),
-                child: TextField(
-                  controller: _historySearchCtrl,
-                  decoration: InputDecoration(
-                    hintText: l10n.commonSearch,
-                    prefixIcon: const Icon(Icons.search),
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double searchWidth = constraints.maxWidth < 360
+                ? constraints.maxWidth
+                : 320;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                SizedBox(
+                  width: searchWidth,
+                  child: TextField(
+                    controller: _historySearchCtrl,
+                    decoration: InputDecoration(
+                      hintText: l10n.commonSearch,
+                      prefixIcon: const Icon(Icons.search),
+                    ),
+                    onChanged: (_) => _load(),
                   ),
-                  onChanged: (_) => _load(),
                 ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              onPressed: _load,
-              icon: const Icon(Icons.refresh),
-              tooltip: l10n.commonRefresh,
-            ),
-          ],
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final DateTime now = DateTime.now();
+                    final DateTime? picked = await showDatePicker(
+                      context: context,
+                      initialDate: _historyDate ?? now,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2100),
+                    );
+                    if (picked != null) {
+                      setState(() => _historyDate = picked);
+                      _load();
+                    }
+                  },
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  label: Text(
+                    _historyDate == null
+                        ? l10n.commonDate
+                        : DateFormat.yMMMd().format(_historyDate!),
+                  ),
+                ),
+                if (_historyDate != null)
+                  IconButton(
+                    tooltip: l10n.commonClear,
+                    onPressed: () {
+                      setState(() => _historyDate = null);
+                      _load();
+                    },
+                    icon: const Icon(Icons.close),
+                  ),
+                IconButton(
+                  onPressed: _load,
+                  icon: const Icon(Icons.refresh),
+                  tooltip: l10n.commonRefresh,
+                ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 12),
         Expanded(
@@ -817,7 +814,9 @@ class _SalesPageState extends State<SalesPage>
                               DataCell(Text(s.receiptNumber)),
                               DataCell(Text(fmt.format(s.saleDate))),
                               DataCell(
-                                Text(s.customerName ?? l10n.salesWalkInCustomer),
+                                Text(
+                                  s.customerName ?? l10n.salesWalkInCustomer,
+                                ),
                               ),
                               DataCell(Text(s.totalAmount.toStringAsFixed(2))),
                               DataCell(Text(s.paidAmount.toStringAsFixed(2))),
@@ -834,12 +833,12 @@ class _SalesPageState extends State<SalesPage>
                                       ? () async {
                                           final items = await _salesRepo
                                               .getSaleItems(s.id);
-                                          final bytes = await PdfReceiptService
-                                              .buildSaleReceipt(
-                                            settings: auth.settings,
-                                            sale: s,
-                                            items: items,
-                                          );
+                                          final bytes =
+                                              await PdfReceiptService.buildSaleReceipt(
+                                                settings: auth.settings,
+                                                sale: s,
+                                                items: items,
+                                              );
                                           await Printing.layoutPdf(
                                             onLayout: (_) async => bytes,
                                           );

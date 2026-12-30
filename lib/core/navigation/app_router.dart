@@ -14,11 +14,12 @@ import '../../features/inventory/presentation/pages/stock_movements_page.dart';
 import '../../features/inventory/presentation/pages/warehouse_page.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
 import '../../features/reports/presentation/pages/reports_page.dart';
-import '../../features/sales/presentation/pages/customer_credits_page.dart';
-import '../../features/sales/presentation/pages/customers_page.dart';
+import '../../features/sales/presentation/pages/customer_hub_page.dart';
 import '../../features/sales/presentation/pages/payments_page.dart';
 import '../../features/sales/presentation/pages/sales_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../features/workers/presentation/pages/workers_page.dart';
+import '../../features/workers/presentation/pages/people_page.dart';
 import '../di/service_locator.dart';
 import '../widgets/desktop_shell.dart';
 import 'app_routes.dart';
@@ -114,11 +115,13 @@ class AppRouter {
           ),
           GoRoute(
             path: AppRoutes.customers,
-            builder: (context, state) => const CustomersPage(),
+            builder: (context, state) => CustomerHubPage(
+              initialCreditsTab: state.uri.queryParameters['tab'] == 'credits',
+            ),
           ),
           GoRoute(
             path: AppRoutes.customerCredits,
-            builder: (context, state) => const CustomerCreditsPage(),
+            redirect: (context, state) => '${AppRoutes.customers}?tab=credits',
           ),
           GoRoute(
             path: AppRoutes.payments,
@@ -135,6 +138,14 @@ class AppRouter {
           GoRoute(
             path: AppRoutes.userManagement,
             builder: (context, state) => const UserManagementPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.workers,
+            builder: (context, state) => const WorkersPage(),
+          ),
+          GoRoute(
+            path: AppRoutes.people,
+            builder: (context, state) => const PeoplePage(),
           ),
           GoRoute(
             path: AppRoutes.settings,

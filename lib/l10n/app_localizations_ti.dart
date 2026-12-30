@@ -52,10 +52,58 @@ class AppLocalizationsTi extends AppLocalizations {
   String get navUserManagement => 'ምሕደራ ተጠቀምቲ';
 
   @override
+  String get navPeople => 'ሰራሕተኛታት';
+
+  @override
+  String get navWorkers => 'ሰራሕተኛታት';
+
+  @override
+  String get peopleSubtitle => 'ኣካውንታት ኣፕን መዝገብ ሰራሕተኛታትን ኣመሓድር';
+
+  @override
+  String get peopleUsersTab => 'ተጠቀምቲን ፍቓድን';
+
+  @override
+  String get peopleWorkersTab => 'ሰራሕተኛታትን ምህላውን';
+
+  @override
+  String get peopleAccessDenied => 'ናብዚ ገጽ ክትኣቱ ፍቓድ የብልካን።';
+
+  @override
+  String get customerHubSubtitle => 'መግለጺ ዓማዊል፣ ተረፍ ሕሳብን ክፍሊት ልቓሕን';
+
+  @override
+  String get customerHubAccessDenied => 'መዝገብ ዓማዊል ክትርኢ ፍቓድ የብልካን።';
+
+  @override
   String get navSettings => 'ቅንብራት';
 
   @override
   String get settingsTitle => 'ቅንብራት';
+
+  @override
+  String get settingsSubtitle => 'ምርጫታት ኣፕ፣ ዝርዝር ንግድን ምትሓዝ ባክኣፕን ኣመሓድር';
+
+  @override
+  String get settingsAppearance => 'መልክዕን ቋንቋን';
+
+  @override
+  String get helpTitle => 'ሓገዝን ደገፍን';
+
+  @override
+  String get helpSubtitle => 'ሓገዝ እንተደሊኻ ርኸበኒ።';
+
+  @override
+  String get helpEmail => 'ኢመይል';
+
+  @override
+  String get helpPhone => 'ተሌፎን';
+
+  @override
+  String get helpCopied => 'ናብ ሰሌዳ ተቐዲሑ';
+
+  @override
+  String get helpCopy => 'ዝርዝር ርክብ ቅዳሕ';
 
   @override
   String get settingsLanguage => 'ቋንቋ';
@@ -103,6 +151,9 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get commonCancel => 'ሰርዝ';
+
+  @override
+  String get commonClear => 'ኣጽርይ';
 
   @override
   String get commonSearch => 'ድለ';
@@ -195,6 +246,18 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get setupAddressOptional => 'ኣድራሻ ንግዲ (ኣማራጺ)';
+
+  @override
+  String get setupStorageTitle => 'ቦታ ዳታ ኣፕ';
+
+  @override
+  String get setupStorageDefault => 'ነባሪ መዝገብ ዳታ ኣፕ ይጥቀም';
+
+  @override
+  String get setupStorageChoose => 'መዝገብ ምረጽ';
+
+  @override
+  String get setupStorageFolderInfo => 'መዝገብ Wefcho-MS ኣብቲ ዝመረጽካዮ ቦታ ክፍጠር እዩ።';
 
   @override
   String get setupAdminFullName => 'ምሉእ ስም ኣመሓዳሪ';

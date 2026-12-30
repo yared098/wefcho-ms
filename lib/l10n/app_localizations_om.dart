@@ -52,10 +52,63 @@ class AppLocalizationsOm extends AppLocalizations {
   String get navUserManagement => 'Bulchiinsa Fayyadamtootaa';
 
   @override
+  String get navPeople => 'Hojjettoota';
+
+  @override
+  String get navWorkers => 'Hojjettoota';
+
+  @override
+  String get peopleSubtitle =>
+      'Herrega appii fi odeeffannoo hojjettootaa bulchi';
+
+  @override
+  String get peopleUsersTab => 'Fayyadamtootaa fi hayyama';
+
+  @override
+  String get peopleWorkersTab => 'Hojjettootaa fi argama';
+
+  @override
+  String get peopleAccessDenied => 'Fuula kana ilaaluu hin dandeessu.';
+
+  @override
+  String get customerHubSubtitle =>
+      'Odeeffannoo maamilaa, haftee herregaa fi kaffaltii liqii';
+
+  @override
+  String get customerHubAccessDenied =>
+      'Galmee maamilaa ilaaluu hin dandeessu.';
+
+  @override
   String get navSettings => 'Qindaa\'ina';
 
   @override
   String get settingsTitle => 'Qindaa\'ina';
+
+  @override
+  String get settingsSubtitle =>
+      'Filannoo appii, odeeffannoo daldalaa fi kuusaa bulchi';
+
+  @override
+  String get settingsAppearance => 'Bifa fi afaan';
+
+  @override
+  String get helpTitle => 'Gargaarsa fi deeggarsa';
+
+  @override
+  String get helpSubtitle =>
+      'Appii kana irratti gargaarsa yoo barbaadde na qunnami.';
+
+  @override
+  String get helpEmail => 'Imeelii';
+
+  @override
+  String get helpPhone => 'Bilbila';
+
+  @override
+  String get helpCopied => 'Gara kuusaa waraabbii kophaa\'e';
+
+  @override
+  String get helpCopy => 'Odeeffannoo quunnamtii waraabi';
 
   @override
   String get settingsLanguage => 'Afaan';
@@ -104,6 +157,9 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get commonCancel => 'Haqi';
+
+  @override
+  String get commonClear => 'Haqi';
 
   @override
   String get commonSearch => 'Barbaadi';
@@ -197,6 +253,19 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get setupAddressOptional => 'Teessoo Daldalaa (Filannoo)';
+
+  @override
+  String get setupStorageTitle => 'Bakka kuusaa odeeffannoo appii';
+
+  @override
+  String get setupStorageDefault => 'Galmee kuusaa appii durtii fayyadama';
+
+  @override
+  String get setupStorageChoose => 'Galmee filadhu';
+
+  @override
+  String get setupStorageFolderInfo =>
+      'Galmeen Wefcho-MS bakka ati filatte keessatti uumama.';
 
   @override
   String get setupAdminFullName => 'Maqaa Guutuu Bulchaa';

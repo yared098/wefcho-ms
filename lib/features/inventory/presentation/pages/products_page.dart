@@ -3,10 +3,12 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/app_modules.dart';
 import '../../../../core/di/service_locator.dart';
+import '../../../../core/navigation/app_routes.dart';
 import '../../../../core/widgets/right_side_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
@@ -65,14 +67,18 @@ class _ProductsPageState extends State<ProductsPage> {
     final AppLocalizations l10n = AppLocalizations.of(context);
 
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-    final TextEditingController nameCtrl =
-        TextEditingController(text: existing?.name ?? '');
-    final TextEditingController skuCtrl =
-        TextEditingController(text: existing?.sku ?? '');
-    final TextEditingController barcodeCtrl =
-        TextEditingController(text: existing?.barcode ?? '');
-    final TextEditingController descCtrl =
-        TextEditingController(text: existing?.description ?? '');
+    final TextEditingController nameCtrl = TextEditingController(
+      text: existing?.name ?? '',
+    );
+    final TextEditingController skuCtrl = TextEditingController(
+      text: existing?.sku ?? '',
+    );
+    final TextEditingController barcodeCtrl = TextEditingController(
+      text: existing?.barcode ?? '',
+    );
+    final TextEditingController descCtrl = TextEditingController(
+      text: existing?.description ?? '',
+    );
     final TextEditingController purchaseCtrl = TextEditingController(
       text: existing != null ? existing.purchasePrice.toString() : '0',
     );
@@ -134,27 +140,29 @@ class _ProductsPageState extends State<ProductsPage> {
                                   ),
                                 ),
                                 clipBehavior: Clip.antiAlias,
-                                child: imagePath != null &&
+                                child:
+                                    imagePath != null &&
                                         File(imagePath!).existsSync()
                                     ? Image.file(
                                         File(imagePath!),
                                         fit: BoxFit.cover,
                                       )
-                                    : const Icon(Icons.image_outlined, size: 32),
+                                    : const Icon(
+                                        Icons.image_outlined,
+                                        size: 32,
+                                      ),
                               ),
                               const SizedBox(width: 16),
                               OutlinedButton.icon(
                                 onPressed: () async {
                                   final List<PlatformFile> files =
                                       await FilePicker.pickFiles(
-                                    type: FileType.image,
-                                  );
+                                        type: FileType.image,
+                                      );
                                   if (files.isNotEmpty &&
                                       files.first.path != null) {
-                                    final String savedPath =
-                                        await _repo.saveProductImage(
-                                      files.first.path!,
-                                    );
+                                    final String savedPath = await _repo
+                                        .saveProductImage(files.first.path!);
                                     setSheetState(() => imagePath = savedPath);
                                   }
                                 },
@@ -183,8 +191,8 @@ class _ProductsPageState extends State<ProductsPage> {
                                   ),
                                   validator: (String? v) =>
                                       (v == null || v.trim().isEmpty)
-                                          ? l10n.validationRequired
-                                          : null,
+                                      ? l10n.validationRequired
+                                      : null,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -196,8 +204,8 @@ class _ProductsPageState extends State<ProductsPage> {
                                   ),
                                   validator: (String? v) =>
                                       (v == null || v.trim().isEmpty)
-                                          ? l10n.validationRequired
-                                          : null,
+                                      ? l10n.validationRequired
+                                      : null,
                                 ),
                               ),
                             ],
@@ -228,9 +236,9 @@ class _ProductsPageState extends State<ProductsPage> {
                                     ..._categories.map(
                                       (ProductCategory c) =>
                                           DropdownMenuItem<int?>(
-                                        value: c.id,
-                                        child: Text(c.name),
-                                      ),
+                                            value: c.id,
+                                            child: Text(c.name),
+                                          ),
                                     ),
                                   ],
                                   onChanged: (int? v) =>
@@ -274,8 +282,8 @@ class _ProductsPageState extends State<ProductsPage> {
                                   ),
                                   validator: (String? v) =>
                                       double.tryParse(v ?? '') == null
-                                          ? l10n.validationInvalidNumber
-                                          : null,
+                                      ? l10n.validationInvalidNumber
+                                      : null,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -289,8 +297,8 @@ class _ProductsPageState extends State<ProductsPage> {
                                   ),
                                   validator: (String? v) =>
                                       double.tryParse(v ?? '') == null
-                                          ? l10n.validationInvalidNumber
-                                          : null,
+                                      ? l10n.validationInvalidNumber
+                                      : null,
                                 ),
                               ),
                             ],
@@ -307,8 +315,8 @@ class _ProductsPageState extends State<ProductsPage> {
                                   ),
                                   validator: (String? v) =>
                                       double.tryParse(v ?? '') == null
-                                          ? l10n.validationInvalidNumber
-                                          : null,
+                                      ? l10n.validationInvalidNumber
+                                      : null,
                                 ),
                               ),
                               if (existing == null) ...<Widget>[
@@ -322,8 +330,8 @@ class _ProductsPageState extends State<ProductsPage> {
                                     ),
                                     validator: (String? v) =>
                                         double.tryParse(v ?? '') == null
-                                            ? l10n.validationInvalidNumber
-                                            : null,
+                                        ? l10n.validationInvalidNumber
+                                        : null,
                                   ),
                                 ),
                               ],
@@ -377,8 +385,9 @@ class _ProductsPageState extends State<ProductsPage> {
                                 purchasePrice: double.parse(purchaseCtrl.text),
                                 sellingPrice: double.parse(sellingCtrl.text),
                                 initialQuantity: double.parse(qtyCtrl.text),
-                                minimumStockLevel:
-                                    double.parse(minStockCtrl.text),
+                                minimumStockLevel: double.parse(
+                                  minStockCtrl.text,
+                                ),
                                 unit: unit,
                                 actorUserId: auth.user.id,
                               );
@@ -393,8 +402,9 @@ class _ProductsPageState extends State<ProductsPage> {
                                 imagePath: imagePath,
                                 purchasePrice: double.parse(purchaseCtrl.text),
                                 sellingPrice: double.parse(sellingCtrl.text),
-                                minimumStockLevel:
-                                    double.parse(minStockCtrl.text),
+                                minimumStockLevel: double.parse(
+                                  minStockCtrl.text,
+                                ),
                                 unit: unit,
                                 isArchived: isArchived,
                                 actorUserId: auth.user.id,
@@ -422,8 +432,10 @@ class _ProductsPageState extends State<ProductsPage> {
 
   Future<void> _showDetailsSheet(Product product) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<StockMovement> movements =
-        await _repo.listStockMovements(productId: product.id, limit: 50);
+    final List<StockMovement> movements = await _repo.listStockMovements(
+      productId: product.id,
+      limit: 50,
+    );
     if (!mounted) return;
     final DateFormat fmt = DateFormat('yyyy-MM-dd HH:mm');
     await showRightSideSheet<void>(
@@ -514,18 +526,132 @@ class _ProductsPageState extends State<ProductsPage> {
     }
   }
 
+  Widget _categorySidebar(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool canManageCategories,
+  ) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: 232,
+      child: Card(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 12, 10),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.category_outlined,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      l10n.navCategories,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                children: [
+                  _categoryTile(
+                    context,
+                    title: l10n.prodAllCategories,
+                    selected: _selectedCategoryId == null,
+                    onTap: () {
+                      _selectedCategoryId = null;
+                      _load();
+                    },
+                  ),
+                  ..._categories.map(
+                    (category) => _categoryTile(
+                      context,
+                      title: category.name,
+                      selected: _selectedCategoryId == category.id,
+                      onTap: () {
+                        _selectedCategoryId = category.id;
+                        _load();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (canManageCategories) ...[
+              const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.all(10),
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    await context.push<void>(AppRoutes.categories);
+                    if (mounted) _load();
+                  },
+                  icon: const Icon(Icons.settings_outlined, size: 18),
+                  label: Text('${l10n.commonEdit} ${l10n.navCategories}'),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _categoryTile(
+    BuildContext context, {
+    required String title,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      child: ListTile(
+        dense: true,
+        selected: selected,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        selectedTileColor: theme.colorScheme.primaryContainer,
+        leading: Icon(
+          Icons.label_outline,
+          size: 18,
+          color: selected
+              ? theme.colorScheme.onPrimaryContainer
+              : theme.colorScheme.onSurfaceVariant,
+        ),
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        onTap: onTap,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AuthState auth = context.watch<AuthCubit>().state;
-    final String currency =
-        auth is AuthAuthenticated ? auth.settings.currencyCode : 'ETB';
+    final String currency = auth is AuthAuthenticated
+        ? auth.settings.currencyCode
+        : 'ETB';
     final bool canCreate =
         auth is AuthAuthenticated && auth.canCreate(AppModules.products);
     final bool canEdit =
         auth is AuthAuthenticated && auth.canEdit(AppModules.products);
     final bool canDelete =
         auth is AuthAuthenticated && auth.canDelete(AppModules.products);
+    final bool isWide = MediaQuery.sizeOf(context).width >= 1200;
+    final bool canManageCategories =
+        auth is AuthAuthenticated &&
+        auth.canView(AppModules.categories) &&
+        (auth.canCreate(AppModules.categories) ||
+            auth.canEdit(AppModules.categories));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -536,7 +662,7 @@ class _ProductsPageState extends State<ProductsPage> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
             SizedBox(
-              width: 280,
+              width: isWide ? 360 : 280,
               child: TextField(
                 controller: _searchCtrl,
                 decoration: InputDecoration(
@@ -546,29 +672,30 @@ class _ProductsPageState extends State<ProductsPage> {
                 onChanged: (_) => _load(),
               ),
             ),
-            SizedBox(
-              width: 220,
-              child: DropdownButtonFormField<int?>(
-                initialValue: _selectedCategoryId,
-                decoration: InputDecoration(labelText: l10n.navCategories),
-                items: <DropdownMenuItem<int?>>[
-                  DropdownMenuItem<int?>(
-                    value: null,
-                    child: Text(l10n.prodAllCategories),
-                  ),
-                  ..._categories.map(
-                    (ProductCategory c) => DropdownMenuItem<int?>(
-                      value: c.id,
-                      child: Text(c.name),
+            if (!isWide)
+              SizedBox(
+                width: 220,
+                child: DropdownButtonFormField<int?>(
+                  initialValue: _selectedCategoryId,
+                  decoration: InputDecoration(labelText: l10n.navCategories),
+                  items: <DropdownMenuItem<int?>>[
+                    DropdownMenuItem<int?>(
+                      value: null,
+                      child: Text(l10n.prodAllCategories),
                     ),
-                  ),
-                ],
-                onChanged: (int? v) {
-                  _selectedCategoryId = v;
-                  _load();
-                },
+                    ..._categories.map(
+                      (ProductCategory c) => DropdownMenuItem<int?>(
+                        value: c.id,
+                        child: Text(c.name),
+                      ),
+                    ),
+                  ],
+                  onChanged: (int? v) {
+                    _selectedCategoryId = v;
+                    _load();
+                  },
+                ),
               ),
-            ),
             FilterChip(
               label: Text(l10n.prodShowArchived),
               selected: _showArchived,
@@ -587,121 +714,154 @@ class _ProductsPageState extends State<ProductsPage> {
         ),
         const SizedBox(height: 16),
         Expanded(
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : _products.isEmpty
-                  ? Center(child: Text(l10n.prodNoProducts))
-                  : Card(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: DataTable(
-                          columns: <DataColumn>[
-                            DataColumn(label: Text(l10n.prodName)),
-                            DataColumn(label: Text(l10n.prodSku)),
-                            DataColumn(label: Text(l10n.navCategories)),
-                            DataColumn(
-                              label: Text('${l10n.prodPurchasePrice} ($currency)'),
-                            ),
-                            DataColumn(
-                              label: Text('${l10n.prodSellingPrice} ($currency)'),
-                            ),
-                            DataColumn(label: Text(l10n.prodStock)),
-                            DataColumn(label: Text(l10n.commonActions)),
-                          ],
-                          rows: _products.map((Product p) {
-                            final Color? stockColor = p.isOutOfStock
-                                ? Theme.of(context).colorScheme.error
-                                : p.isLowStock
-                                    ? Colors.orange
-                                    : null;
-                            return DataRow(
-                              cells: <DataCell>[
-                                DataCell(
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      if (p.imagePath != null &&
-                                          File(p.imagePath!).existsSync())
-                                        Padding(
-                                          padding:
-                                              const EdgeInsets.only(right: 8),
-                                          child: ClipRRect(
-                                            borderRadius:
-                                                BorderRadius.circular(6),
-                                            child: Image.file(
-                                              File(p.imagePath!),
-                                              width: 32,
-                                              height: 32,
-                                              fit: BoxFit.cover,
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final bool showCategoryPanel = constraints.maxWidth >= 900;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (showCategoryPanel) ...<Widget>[
+                    _categorySidebar(context, l10n, canManageCategories),
+                    const SizedBox(width: 14),
+                  ],
+                  Expanded(
+                    child: _loading
+                        ? const Center(child: CircularProgressIndicator())
+                        : _products.isEmpty
+                        ? Center(child: Text(l10n.prodNoProducts))
+                        : Card(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(16),
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: DataTable(
+                                  columns: <DataColumn>[
+                                    DataColumn(label: Text(l10n.prodName)),
+                                    DataColumn(label: Text(l10n.prodSku)),
+                                    DataColumn(label: Text(l10n.navCategories)),
+                                    DataColumn(
+                                      label: Text(
+                                        '${l10n.prodPurchasePrice} ($currency)',
+                                      ),
+                                    ),
+                                    DataColumn(
+                                      label: Text(
+                                        '${l10n.prodSellingPrice} ($currency)',
+                                      ),
+                                    ),
+                                    DataColumn(label: Text(l10n.prodStock)),
+                                    DataColumn(label: Text(l10n.commonActions)),
+                                  ],
+                                  rows: _products.map((Product p) {
+                                    final Color? stockColor = p.isOutOfStock
+                                        ? Theme.of(context).colorScheme.error
+                                        : p.isLowStock
+                                        ? Colors.orange
+                                        : null;
+                                    return DataRow(
+                                      cells: <DataCell>[
+                                        DataCell(
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              if (p.imagePath != null &&
+                                                  File(p.imagePath!)
+                                                      .existsSync())
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                        right: 8,
+                                                      ),
+                                                  child: ClipRRect(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          6,
+                                                        ),
+                                                    child: Image.file(
+                                                      File(p.imagePath!),
+                                                      width: 32,
+                                                      height: 32,
+                                                      fit: BoxFit.cover,
+                                                    ),
+                                                  ),
+                                                ),
+                                              Text(p.name),
+                                            ],
+                                          ),
+                                        ),
+                                        DataCell(Text(p.sku)),
+                                        DataCell(Text(p.categoryName ?? '-')),
+                                        DataCell(
+                                          Text(
+                                            p.purchasePrice.toStringAsFixed(2),
+                                          ),
+                                        ),
+                                        DataCell(
+                                          Text(
+                                            p.sellingPrice.toStringAsFixed(2),
+                                          ),
+                                        ),
+                                        DataCell(
+                                          Text(
+                                            '${p.currentQuantity} ${p.unit}',
+                                            style: TextStyle(
+                                              color: stockColor,
+                                              fontWeight: stockColor != null
+                                                  ? FontWeight.w700
+                                                  : FontWeight.normal,
                                             ),
                                           ),
                                         ),
-                                      Text(p.name),
-                                    ],
-                                  ),
-                                ),
-                                DataCell(Text(p.sku)),
-                                DataCell(Text(p.categoryName ?? '-')),
-                                DataCell(
-                                  Text(p.purchasePrice.toStringAsFixed(2)),
-                                ),
-                                DataCell(
-                                  Text(p.sellingPrice.toStringAsFixed(2)),
-                                ),
-                                DataCell(
-                                  Text(
-                                    '${p.currentQuantity} ${p.unit}',
-                                    style: TextStyle(
-                                      color: stockColor,
-                                      fontWeight: stockColor != null
-                                          ? FontWeight.w700
-                                          : FontWeight.normal,
-                                    ),
-                                  ),
-                                ),
-                                DataCell(
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      IconButton(
-                                        tooltip: l10n.commonDetails,
-                                        icon: const Icon(
-                                          Icons.visibility_outlined,
-                                          size: 20,
-                                        ),
-                                        onPressed: () => _showDetailsSheet(p),
-                                      ),
-                                      if (canEdit)
-                                        IconButton(
-                                          tooltip: l10n.commonEdit,
-                                          icon: const Icon(
-                                            Icons.edit_outlined,
-                                            size: 20,
+                                        DataCell(
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              IconButton(
+                                                tooltip: l10n.commonDetails,
+                                                icon: const Icon(
+                                                  Icons.visibility_outlined,
+                                                  size: 20,
+                                                ),
+                                                onPressed: () =>
+                                                    _showDetailsSheet(p),
+                                              ),
+                                              if (canEdit)
+                                                IconButton(
+                                                  tooltip: l10n.commonEdit,
+                                                  icon: const Icon(
+                                                    Icons.edit_outlined,
+                                                    size: 20,
+                                                  ),
+                                                  onPressed: () =>
+                                                      _showProductSheet(
+                                                        existing: p,
+                                                      ),
+                                                ),
+                                              if (canDelete)
+                                                IconButton(
+                                                  tooltip: l10n.commonDelete,
+                                                  icon: const Icon(
+                                                    Icons.delete_outline,
+                                                    size: 20,
+                                                  ),
+                                                  onPressed: () =>
+                                                      _deleteOrArchive(p),
+                                                ),
+                                            ],
                                           ),
-                                          onPressed: () =>
-                                              _showProductSheet(existing: p),
                                         ),
-                                      if (canDelete)
-                                        IconButton(
-                                          tooltip: l10n.commonDelete,
-                                          icon: const Icon(
-                                            Icons.delete_outline,
-                                            size: 20,
-                                          ),
-                                          onPressed: () => _deleteOrArchive(p),
-                                        ),
-                                    ],
-                                  ),
+                                      ],
+                                    );
+                                  }).toList(),
                                 ),
-                              ],
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                    ),
+                              ),
+                            ),
+                          ),
                   ),
+                ],
+              );
+            },
+          ),
         ),
       ],
     );

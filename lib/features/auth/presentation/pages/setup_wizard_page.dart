@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:file_picker/file_picker.dart';
 
+import '../../../../core/database/app_database.dart';
+import '../../../../core/di/service_locator.dart';
 import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/localization/supported_locales.dart';
+import '../../../../core/storage/app_storage_paths.dart';
 import '../../../../core/widgets/app_logo.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../bloc/auth_cubit.dart';
@@ -18,8 +22,9 @@ class SetupWizardPage extends StatefulWidget {
 
 class _SetupWizardPageState extends State<SetupWizardPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final TextEditingController _businessNameController =
-      TextEditingController(text: 'Wefcho');
+  final TextEditingController _businessNameController = TextEditingController(
+    text: 'Wefcho',
+  );
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -28,6 +33,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _addressController = TextEditingController();
   String _currencyCode = 'ETB';
+  String? _storageParentPath;
   bool _obscurePassword = true;
   bool _submitting = false;
   String? _errorText;
@@ -51,15 +57,21 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
       _errorText = null;
     });
     try {
+      if (_storageParentPath != null) {
+        await sl<AppStoragePaths>().moveToParentDirectory(
+          _storageParentPath!,
+          database: sl<AppDatabase>(),
+        );
+      }
       await context.read<AuthCubit>().completeInitialSetup(
-            businessName: _businessNameController.text,
-            adminFullName: _fullNameController.text,
-            username: _usernameController.text,
-            password: _passwordController.text,
-            phoneNumber: _phoneController.text,
-            address: _addressController.text,
-            currencyCode: _currencyCode,
-          );
+        businessName: _businessNameController.text,
+        adminFullName: _fullNameController.text,
+        username: _usernameController.text,
+        password: _passwordController.text,
+        phoneNumber: _phoneController.text,
+        address: _addressController.text,
+        currencyCode: _currencyCode,
+      );
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -81,11 +93,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
     Widget pairFields(Widget first, Widget second) {
       if (isNarrow) {
         return Column(
-          children: <Widget>[
-            first,
-            const SizedBox(height: 16),
-            second,
-          ],
+          children: <Widget>[first, const SizedBox(height: 16), second],
         );
       }
       return Row(
@@ -125,10 +133,8 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                               children: <Widget>[
                                 Text(
                                   l10n.setupWizardTitle,
-                                  style:
-                                      theme.textTheme.headlineSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: theme.textTheme.headlineSmall
+                                      ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                                 Text(
                                   l10n.setupWizardSubtitle,
@@ -151,17 +157,17 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                                 return DropdownMenuItem<String>(
                                   value: locale.languageCode,
                                   child: Text(
-                                    SupportedLocales
-                                            .displayNames[locale.languageCode] ??
+                                    SupportedLocales.displayNames[locale
+                                            .languageCode] ??
                                         locale.languageCode,
                                   ),
                                 );
                               }).toList(),
                               onChanged: (String? code) {
                                 if (code != null) {
-                                  context
-                                      .read<LocaleCubit>()
-                                      .setLocale(SupportedLocales.fromCode(code));
+                                  context.read<LocaleCubit>().setLocale(
+                                    SupportedLocales.fromCode(code),
+                                  );
                                 }
                               },
                             ),
@@ -193,8 +199,8 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                           ),
                           validator: (String? v) =>
                               (v == null || v.trim().isEmpty)
-                                  ? l10n.validationRequired
-                                  : null,
+                              ? l10n.validationRequired
+                              : null,
                         ),
                         DropdownButtonFormField<String>(
                           initialValue: _currencyCode,
@@ -232,14 +238,112 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                           ),
                           validator: (String? v) =>
                               (v == null || v.trim().length < 9)
-                                  ? l10n.validationPhone
-                                  : null,
+                              ? l10n.validationPhone
+                              : null,
                         ),
                         TextFormField(
                           controller: _addressController,
                           decoration: InputDecoration(
                             labelText: l10n.setupAddressOptional,
                           ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: theme.colorScheme.outlineVariant,
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          color: theme.colorScheme.surfaceContainerLow,
+                        ),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final Widget details = Row(
+                              children: [
+                                Icon(
+                                  Icons.folder_outlined,
+                                  color: theme.colorScheme.primary,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        l10n.setupStorageTitle,
+                                        style: theme.textTheme.titleSmall
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        l10n.setupStorageFolderInfo,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        _storageParentPath ??
+                                            l10n.setupStorageDefault,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: theme
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
+                            final Widget chooseButton = OutlinedButton.icon(
+                              onPressed: _submitting
+                                  ? null
+                                  : () async {
+                                      // ignore: deprecated_member_use
+                                      final String? selected =
+                                          await FilePicker.getDirectoryPath();
+                                      if (selected != null && mounted) {
+                                        setState(
+                                          () => _storageParentPath = selected,
+                                        );
+                                      }
+                                    },
+                              icon: const Icon(Icons.folder_open_outlined),
+                              label: Text(l10n.setupStorageChoose),
+                            );
+                            if (constraints.maxWidth < 520) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  details,
+                                  const SizedBox(height: 12),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: chooseButton,
+                                  ),
+                                ],
+                              );
+                            }
+                            return Row(
+                              children: [
+                                Expanded(child: details),
+                                const SizedBox(width: 12),
+                                chooseButton,
+                              ],
+                            );
+                          },
                         ),
                       ),
                       const Divider(height: 32),
@@ -251,8 +355,8 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                           ),
                           validator: (String? v) =>
                               (v == null || v.trim().isEmpty)
-                                  ? l10n.validationRequired
-                                  : null,
+                              ? l10n.validationRequired
+                              : null,
                         ),
                         TextFormField(
                           controller: _usernameController,
@@ -261,8 +365,8 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                           ),
                           validator: (String? v) =>
                               (v == null || v.trim().length < 3)
-                                  ? l10n.validationMinLength(3)
-                                  : null,
+                              ? l10n.validationMinLength(3)
+                              : null,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -283,10 +387,9 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                               ),
                             ),
                           ),
-                          validator: (String? v) =>
-                              (v == null || v.length < 6)
-                                  ? l10n.validationMinLength(6)
-                                  : null,
+                          validator: (String? v) => (v == null || v.length < 6)
+                              ? l10n.validationMinLength(6)
+                              : null,
                         ),
                         TextFormField(
                           controller: _confirmPasswordController,
@@ -296,8 +399,8 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                           ),
                           validator: (String? v) =>
                               v != _passwordController.text
-                                  ? l10n.validationPasswordMismatch
-                                  : null,
+                              ? l10n.validationPasswordMismatch
+                              : null,
                         ),
                       ),
                       const SizedBox(height: 28),

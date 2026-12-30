@@ -14,6 +14,7 @@ class AppModules {
   static const String reports = 'reports';
   static const String notifications = 'notifications';
   static const String userManagement = 'user_management';
+  static const String workers = 'workers';
   static const String settings = 'settings';
 
   static const List<String> all = <String>[
@@ -29,6 +30,7 @@ class AppModules {
     reports,
     notifications,
     userManagement,
+    workers,
     settings,
   ];
 }

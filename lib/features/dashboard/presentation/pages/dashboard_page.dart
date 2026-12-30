@@ -1,9 +1,12 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/di/service_locator.dart';
+import '../../../../core/constants/app_modules.dart';
+import '../../../../core/navigation/app_routes.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../../inventory/domain/entities/inventory_entities.dart';
@@ -43,8 +46,9 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AuthState auth = context.watch<AuthCubit>().state;
-    final String currency =
-        auth is AuthAuthenticated ? auth.settings.currencyCode : 'ETB';
+    final String currency = auth is AuthAuthenticated
+        ? auth.settings.currencyCode
+        : 'ETB';
 
     if (_loading || _summary == null) {
       return const Center(child: CircularProgressIndicator());
@@ -85,19 +89,19 @@ class _DashboardPageState extends State<DashboardPage> {
                                   .map(
                                     (MapEntry<int, ChartPoint> e) =>
                                         BarChartGroupData(
-                                      x: e.key,
-                                      barRods: <BarChartRodData>[
-                                        BarChartRodData(
-                                          toY: e.value.value,
-                                          width: 18,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary,
-                                          borderRadius:
-                                              BorderRadius.circular(4),
+                                          x: e.key,
+                                          barRods: <BarChartRodData>[
+                                            BarChartRodData(
+                                              toY: e.value.value,
+                                              width: 18,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .primary,
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
                                   )
                                   .toList(),
                               titlesData: FlTitlesData(
@@ -108,16 +112,19 @@ class _DashboardPageState extends State<DashboardPage> {
                                     showTitles: true,
                                     getTitlesWidget:
                                         (double value, TitleMeta meta) {
-                                      final int idx = value.toInt();
-                                      if (idx < 0 ||
-                                          idx >= s.dailySalesSeries.length) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      return Text(
-                                        s.dailySalesSeries[idx].label,
-                                        style: const TextStyle(fontSize: 10),
-                                      );
-                                    },
+                                          final int idx = value.toInt();
+                                          if (idx < 0 ||
+                                              idx >=
+                                                  s.dailySalesSeries.length) {
+                                            return const SizedBox.shrink();
+                                          }
+                                          return Text(
+                                            s.dailySalesSeries[idx].label,
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                            ),
+                                          );
+                                        },
                                   ),
                                 ),
                               ),
@@ -151,19 +158,19 @@ class _DashboardPageState extends State<DashboardPage> {
                                   .map(
                                     (MapEntry<int, ChartPoint> e) =>
                                         BarChartGroupData(
-                                      x: e.key,
-                                      barRods: <BarChartRodData>[
-                                        BarChartRodData(
-                                          toY: e.value.value,
-                                          width: 18,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .secondary,
-                                          borderRadius:
-                                              BorderRadius.circular(4),
+                                          x: e.key,
+                                          barRods: <BarChartRodData>[
+                                            BarChartRodData(
+                                              toY: e.value.value,
+                                              width: 18,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .secondary,
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
                                   )
                                   .toList(),
                               titlesData: FlTitlesData(
@@ -174,20 +181,22 @@ class _DashboardPageState extends State<DashboardPage> {
                                     showTitles: true,
                                     getTitlesWidget:
                                         (double value, TitleMeta meta) {
-                                      final int idx = value.toInt();
-                                      if (idx < 0 ||
-                                          idx >= s.topProductSales.length) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      final String name =
-                                          s.topProductSales[idx].label;
-                                      return Text(
-                                        name.length > 8
-                                            ? '${name.substring(0, 8)}..'
-                                            : name,
-                                        style: const TextStyle(fontSize: 10),
-                                      );
-                                    },
+                                          final int idx = value.toInt();
+                                          if (idx < 0 ||
+                                              idx >= s.topProductSales.length) {
+                                            return const SizedBox.shrink();
+                                          }
+                                          final String name =
+                                              s.topProductSales[idx].label;
+                                          return Text(
+                                            name.length > 8
+                                                ? '${name.substring(0, 8)}..'
+                                                : name,
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                            ),
+                                          );
+                                        },
                                   ),
                                 ),
                               ),
@@ -296,8 +305,27 @@ class _DashboardPageState extends State<DashboardPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Row(
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: <Widget>[
+                  Text(
+                    l10n.navDashboard,
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const Spacer(),
+                  if (auth is AuthAuthenticated &&
+                      auth.canView(AppModules.reports))
+                    IconButton(
+                      tooltip: l10n.navReports,
+                      onPressed: () => context.go(AppRoutes.reports),
+                      icon: const Icon(Icons.assessment_outlined),
+                    ),
+                  if (auth is AuthAuthenticated &&
+                      auth.canView(AppModules.notifications))
+                    IconButton(
+                      tooltip: l10n.navNotifications,
+                      onPressed: () => context.go(AppRoutes.notifications),
+                      icon: const Icon(Icons.notifications_outlined),
+                    ),
                   OutlinedButton.icon(
                     onPressed: _load,
                     icon: const Icon(Icons.refresh),
