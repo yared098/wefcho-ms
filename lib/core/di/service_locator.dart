@@ -8,6 +8,7 @@ import '../../features/notifications/data/notification_service.dart';
 import '../../features/reports/data/reports_repository.dart';
 import '../../features/sales/data/repositories/sales_repository.dart';
 import '../../features/settings/data/backup_service.dart';
+import '../../features/settings/data/data_cleanup_service.dart';
 import '../../features/workers/data/workers_repository.dart';
 import '../database/app_database.dart';
 import '../localization/locale_cubit.dart';
@@ -73,5 +74,8 @@ Future<void> configureDependencies() async {
 
   sl.registerLazySingleton<BackupService>(
     () => BackupService(sl<AppDatabase>(), sl<AppStoragePaths>()),
+  );
+  sl.registerLazySingleton<DataCleanupService>(
+    () => DataCleanupService(sl<AppDatabase>()),
   );
 }

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -137,6 +138,21 @@ class InventoryRepository {
       fileName,
     );
     await source.copy(targetPath);
+    return targetPath;
+  }
+
+  /// Saves image bytes provided by Android's Storage Access Framework.
+  Future<String> saveProductImageBytes(
+    Uint8List bytes,
+    String originalName,
+  ) async {
+    final String ext = p.extension(originalName).toLowerCase();
+    final String fileName = '${_uuid.v4()}${ext.isEmpty ? '.png' : ext}';
+    final String targetPath = p.join(
+      _storagePaths.productImagesDir.path,
+      fileName,
+    );
+    await File(targetPath).writeAsBytes(bytes, flush: true);
     return targetPath;
   }
 

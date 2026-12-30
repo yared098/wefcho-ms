@@ -159,10 +159,12 @@ class _ProductsPageState extends State<ProductsPage> {
                                       await FilePicker.pickFiles(
                                         type: FileType.image,
                                       );
-                                  if (files.isNotEmpty &&
-                                      files.first.path != null) {
+                                  if (files.isNotEmpty) {
                                     final String savedPath = await _repo
-                                        .saveProductImage(files.first.path!);
+                                        .saveProductImageBytes(
+                                          await files.first.readAsBytes(),
+                                          files.first.name,
+                                        );
                                     setSheetState(() => imagePath = savedPath);
                                   }
                                 },
@@ -730,132 +732,304 @@ class _ProductsPageState extends State<ProductsPage> {
                         : _products.isEmpty
                         ? Center(child: Text(l10n.prodNoProducts))
                         : Card(
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.all(16),
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: DataTable(
-                                  columns: <DataColumn>[
-                                    DataColumn(label: Text(l10n.prodName)),
-                                    DataColumn(label: Text(l10n.prodSku)),
-                                    DataColumn(label: Text(l10n.navCategories)),
-                                    DataColumn(
-                                      label: Text(
-                                        '${l10n.prodPurchasePrice} ($currency)',
-                                      ),
-                                    ),
-                                    DataColumn(
-                                      label: Text(
-                                        '${l10n.prodSellingPrice} ($currency)',
-                                      ),
-                                    ),
-                                    DataColumn(label: Text(l10n.prodStock)),
-                                    DataColumn(label: Text(l10n.commonActions)),
-                                  ],
-                                  rows: _products.map((Product p) {
-                                    final Color? stockColor = p.isOutOfStock
-                                        ? Theme.of(context).colorScheme.error
-                                        : p.isLowStock
-                                        ? Colors.orange
-                                        : null;
-                                    return DataRow(
-                                      cells: <DataCell>[
-                                        DataCell(
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
+                            child: constraints.maxWidth < 640
+                                ? ListView.separated(
+                                    padding: const EdgeInsets.all(8),
+                                    itemCount: _products.length,
+                                    separatorBuilder: (_, _) =>
+                                        const SizedBox(height: 6),
+                                    itemBuilder: (BuildContext context, int i) {
+                                      final Product p = _products[i];
+                                      final Color stockColor = p.isOutOfStock
+                                          ? Theme.of(context).colorScheme.error
+                                          : p.isLowStock
+                                          ? Colors.orange
+                                          : Theme.of(context)
+                                                .colorScheme
+                                                .primary;
+                                      return Card(
+                                        margin: EdgeInsets.zero,
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(10),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: <Widget>[
-                                              if (p.imagePath != null &&
-                                                  File(p.imagePath!)
-                                                      .existsSync())
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                        right: 8,
+                                              Row(
+                                                children: <Widget>[
+                                                  if (p.imagePath != null &&
+                                                      File(p.imagePath!)
+                                                          .existsSync()) ...<
+                                                    Widget
+                                                  >[
+                                                    ClipRRect(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            8,
+                                                          ),
+                                                      child: Image.file(
+                                                        File(p.imagePath!),
+                                                        width: 42,
+                                                        height: 42,
+                                                        fit: BoxFit.cover,
                                                       ),
-                                                  child: ClipRRect(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          6,
+                                                    ),
+                                                    const SizedBox(width: 10),
+                                                  ],
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: <Widget>[
+                                                        Text(
+                                                          p.name,
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style:
+                                                              Theme.of(context)
+                                                                  .textTheme
+                                                                  .titleSmall
+                                                                  ?.copyWith(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w700,
+                                                                  ),
                                                         ),
-                                                    child: Image.file(
-                                                      File(p.imagePath!),
-                                                      width: 32,
-                                                      height: 32,
-                                                      fit: BoxFit.cover,
+                                                        Text(
+                                                          '${p.sku} · ${p.categoryName ?? l10n.navCategories}',
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style: Theme.of(
+                                                            context,
+                                                          ).textTheme.bodySmall,
+                                                        ),
+                                                      ],
                                                     ),
                                                   ),
-                                                ),
-                                              Text(p.name),
+                                                  Text(
+                                                    p.sellingPrice
+                                                        .toStringAsFixed(2),
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .titleSmall
+                                                        ?.copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                        ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 5),
+                                              Row(
+                                                children: <Widget>[
+                                                  Expanded(
+                                                    child: Text(
+                                                      '${l10n.prodStock}: ${p.currentQuantity} ${p.unit}',
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .bodySmall
+                                                          ?.copyWith(
+                                                            color: stockColor,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                  IconButton(
+                                                    visualDensity:
+                                                        VisualDensity.compact,
+                                                    tooltip: l10n.commonDetails,
+                                                    onPressed: () =>
+                                                        _showDetailsSheet(p),
+                                                    icon: const Icon(
+                                                      Icons.visibility_outlined,
+                                                      size: 19,
+                                                    ),
+                                                  ),
+                                                  if (canEdit)
+                                                    IconButton(
+                                                      visualDensity:
+                                                          VisualDensity.compact,
+                                                      tooltip: l10n.commonEdit,
+                                                      onPressed: () =>
+                                                          _showProductSheet(
+                                                            existing: p,
+                                                          ),
+                                                      icon: const Icon(
+                                                        Icons.edit_outlined,
+                                                        size: 19,
+                                                      ),
+                                                    ),
+                                                  if (canDelete)
+                                                    IconButton(
+                                                      visualDensity:
+                                                          VisualDensity.compact,
+                                                      tooltip:
+                                                          l10n.commonDelete,
+                                                      onPressed: () =>
+                                                          _deleteOrArchive(p),
+                                                      icon: const Icon(
+                                                        Icons.delete_outline,
+                                                        size: 19,
+                                                      ),
+                                                    ),
+                                                ],
+                                              ),
                                             ],
                                           ),
                                         ),
-                                        DataCell(Text(p.sku)),
-                                        DataCell(Text(p.categoryName ?? '-')),
-                                        DataCell(
-                                          Text(
-                                            p.purchasePrice.toStringAsFixed(2),
+                                      );
+                                    },
+                                  )
+                                : SingleChildScrollView(
+                                    padding: const EdgeInsets.all(16),
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: DataTable(
+                                        columns: <DataColumn>[
+                                          DataColumn(
+                                            label: Text(l10n.prodName),
                                           ),
-                                        ),
-                                        DataCell(
-                                          Text(
-                                            p.sellingPrice.toStringAsFixed(2),
+                                          DataColumn(label: Text(l10n.prodSku)),
+                                          DataColumn(
+                                            label: Text(l10n.navCategories),
                                           ),
-                                        ),
-                                        DataCell(
-                                          Text(
-                                            '${p.currentQuantity} ${p.unit}',
-                                            style: TextStyle(
-                                              color: stockColor,
-                                              fontWeight: stockColor != null
-                                                  ? FontWeight.w700
-                                                  : FontWeight.normal,
+                                          DataColumn(
+                                            label: Text(
+                                              '${l10n.prodPurchasePrice} ($currency)',
                                             ),
                                           ),
-                                        ),
-                                        DataCell(
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: <Widget>[
-                                              IconButton(
-                                                tooltip: l10n.commonDetails,
-                                                icon: const Icon(
-                                                  Icons.visibility_outlined,
-                                                  size: 20,
-                                                ),
-                                                onPressed: () =>
-                                                    _showDetailsSheet(p),
-                                              ),
-                                              if (canEdit)
-                                                IconButton(
-                                                  tooltip: l10n.commonEdit,
-                                                  icon: const Icon(
-                                                    Icons.edit_outlined,
-                                                    size: 20,
-                                                  ),
-                                                  onPressed: () =>
-                                                      _showProductSheet(
-                                                        existing: p,
-                                                      ),
-                                                ),
-                                              if (canDelete)
-                                                IconButton(
-                                                  tooltip: l10n.commonDelete,
-                                                  icon: const Icon(
-                                                    Icons.delete_outline,
-                                                    size: 20,
-                                                  ),
-                                                  onPressed: () =>
-                                                      _deleteOrArchive(p),
-                                                ),
-                                            ],
+                                          DataColumn(
+                                            label: Text(
+                                              '${l10n.prodSellingPrice} ($currency)',
+                                            ),
                                           ),
-                                        ),
-                                      ],
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
-                            ),
+                                          DataColumn(
+                                            label: Text(l10n.prodStock),
+                                          ),
+                                          DataColumn(
+                                            label: Text(l10n.commonActions),
+                                          ),
+                                        ],
+                                        rows: _products.map((Product p) {
+                                          final Color? stockColor =
+                                              p.isOutOfStock
+                                              ? Theme.of(context)
+                                                    .colorScheme
+                                                    .error
+                                              : p.isLowStock
+                                              ? Colors.orange
+                                              : null;
+                                          return DataRow(
+                                            cells: <DataCell>[
+                                              DataCell(
+                                                Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: <Widget>[
+                                                    if (p.imagePath != null &&
+                                                        File(p.imagePath!)
+                                                            .existsSync())
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsets.only(
+                                                              right: 8,
+                                                            ),
+                                                        child: ClipRRect(
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                6,
+                                                              ),
+                                                          child: Image.file(
+                                                            File(p.imagePath!),
+                                                            width: 32,
+                                                            height: 32,
+                                                            fit: BoxFit.cover,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    Text(p.name),
+                                                  ],
+                                                ),
+                                              ),
+                                              DataCell(Text(p.sku)),
+                                              DataCell(
+                                                Text(p.categoryName ?? '-'),
+                                              ),
+                                              DataCell(
+                                                Text(
+                                                  p.purchasePrice
+                                                      .toStringAsFixed(2),
+                                                ),
+                                              ),
+                                              DataCell(
+                                                Text(
+                                                  p.sellingPrice
+                                                      .toStringAsFixed(2),
+                                                ),
+                                              ),
+                                              DataCell(
+                                                Text(
+                                                  '${p.currentQuantity} ${p.unit}',
+                                                  style: TextStyle(
+                                                    color: stockColor,
+                                                    fontWeight:
+                                                        stockColor != null
+                                                        ? FontWeight.w700
+                                                        : FontWeight.normal,
+                                                  ),
+                                                ),
+                                              ),
+                                              DataCell(
+                                                Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: <Widget>[
+                                                    IconButton(
+                                                      tooltip:
+                                                          l10n.commonDetails,
+                                                      icon: const Icon(
+                                                        Icons
+                                                            .visibility_outlined,
+                                                        size: 20,
+                                                      ),
+                                                      onPressed: () =>
+                                                          _showDetailsSheet(p),
+                                                    ),
+                                                    if (canEdit)
+                                                      IconButton(
+                                                        tooltip:
+                                                            l10n.commonEdit,
+                                                        icon: const Icon(
+                                                          Icons.edit_outlined,
+                                                          size: 20,
+                                                        ),
+                                                        onPressed: () =>
+                                                            _showProductSheet(
+                                                              existing: p,
+                                                            ),
+                                                      ),
+                                                    if (canDelete)
+                                                      IconButton(
+                                                        tooltip:
+                                                            l10n.commonDelete,
+                                                        icon: const Icon(
+                                                          Icons.delete_outline,
+                                                          size: 20,
+                                                        ),
+                                                        onPressed: () =>
+                                                            _deleteOrArchive(p),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
+                                  ),
                           ),
                   ),
                 ],

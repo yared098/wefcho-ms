@@ -268,6 +268,77 @@ class AppLocalizationsOm extends AppLocalizations {
       'Galmeen Wefcho-MS bakka ati filatte keessatti uumama.';
 
   @override
+  String get setupStorageAndroidInfo =>
+      'Android odeeffannoo hojii galmee appii eeggumsa qabu keessatti kuusa. Backup & Restore fayyadamuun koopii bakka filatte kaa\'i.';
+
+  @override
+  String get cleanupTitle => 'Seenaa qulqulleessi';
+
+  @override
+  String get cleanupSubtitle =>
+      'Galmeewwan durii haquun bakka kuusaa bilisa baasi.';
+
+  @override
+  String get cleanupRetention => 'Seenaa dhihoo tursiisi';
+
+  @override
+  String get cleanupOneMonth => 'Ji\'a 1 caalaa durii';
+
+  @override
+  String get cleanupThreeMonths => 'Ji\'a 3 caalaa durii';
+
+  @override
+  String get cleanupCustomDate => 'Guyyaa murtaa\'aa filadhu';
+
+  @override
+  String get cleanupChooseDate => 'Galmeewwan guyyaa kanaan dura haqi';
+
+  @override
+  String get cleanupBenefits => 'Faayidaa';
+
+  @override
+  String get cleanupBenefitsBody =>
+      'Hammamtaa kuusaa xiqqeessuu fi tarree seenaa gabaabsuu danda\'a.';
+
+  @override
+  String get cleanupRisks => 'Balaa';
+
+  @override
+  String get cleanupRisksBody =>
+      'Haqiinsi kun hin deebisu. Seenaa gurgurtaa haquun liqii fi kaffaltii walqabatan, liqii hafes ni haqa. Kaffaltii haquun haftee herrega gurgurtaa fi liqii ni haaromsa. Jalqaba galmeewwan barbaachisan gara alaatti kuusi.';
+
+  @override
+  String get cleanupReview => 'Galmeewwan haqaman ilaali';
+
+  @override
+  String get cleanupConfirmTitle => 'Haqiinsa dhaabbataa mirkaneessi';
+
+  @override
+  String get cleanupAcknowledge =>
+      'Galmeewwan kana appii keessaa deebisuu akka hin dandeenye hubadheera.';
+
+  @override
+  String get cleanupDelete => 'Seenaa filatame haqi';
+
+  @override
+  String get cleanupNoneSelected => 'Xiqqaate gosa seenaa tokko filadhu.';
+
+  @override
+  String get cleanupNoRecords =>
+      'Guyyaa kana dura galmeen haquuf jiru hin argamne.';
+
+  @override
+  String get cleanupDone =>
+      'Seenaa filatame haqameera; kuusaanis qindaa\'eera.';
+
+  @override
+  String get cleanupSalesDetails =>
+      'Gurgurtaa (liqii fi kaffaltii walqabatanis ni haqa)';
+
+  @override
+  String get cleanupAuditLogs => 'Galmee odiitii';
+
+  @override
   String get setupAdminFullName => 'Maqaa Guutuu Bulchaa';
 
   @override

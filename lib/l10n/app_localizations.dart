@@ -596,6 +596,132 @@ abstract class AppLocalizations {
   /// **'A Wefcho-MS folder will be created inside your selection.'**
   String get setupStorageFolderInfo;
 
+  /// No description provided for @setupStorageAndroidInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Android keeps live data in its protected app folder. Use Backup & Restore to save a copy where you choose.'**
+  String get setupStorageAndroidInfo;
+
+  /// No description provided for @cleanupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History cleanup'**
+  String get cleanupTitle;
+
+  /// No description provided for @cleanupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove old records and reclaim local database space.'**
+  String get cleanupSubtitle;
+
+  /// No description provided for @cleanupRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep recent history'**
+  String get cleanupRetention;
+
+  /// No description provided for @cleanupOneMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Older than 1 month'**
+  String get cleanupOneMonth;
+
+  /// No description provided for @cleanupThreeMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Older than 3 months'**
+  String get cleanupThreeMonths;
+
+  /// No description provided for @cleanupCustomDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cutoff date'**
+  String get cleanupCustomDate;
+
+  /// No description provided for @cleanupChooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete records before'**
+  String get cleanupChooseDate;
+
+  /// No description provided for @cleanupBenefits.
+  ///
+  /// In en, this message translates to:
+  /// **'Benefits'**
+  String get cleanupBenefits;
+
+  /// No description provided for @cleanupBenefitsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Can reduce database size and keep history lists shorter.'**
+  String get cleanupBenefitsBody;
+
+  /// No description provided for @cleanupRisks.
+  ///
+  /// In en, this message translates to:
+  /// **'Risks'**
+  String get cleanupRisks;
+
+  /// No description provided for @cleanupRisksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion is permanent. Sales cleanup also removes linked credits and payments, including unpaid balances. Payment cleanup recalculates sale and credit balances. Clearing sales or stock movement history does not change current stock quantities. Export or back up records you may need first.'**
+  String get cleanupRisksBody;
+
+  /// No description provided for @cleanupReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review records to delete'**
+  String get cleanupReview;
+
+  /// No description provided for @cleanupConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm permanent cleanup'**
+  String get cleanupConfirmTitle;
+
+  /// No description provided for @cleanupAcknowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand these records cannot be restored from the app.'**
+  String get cleanupAcknowledge;
+
+  /// No description provided for @cleanupDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete selected history'**
+  String get cleanupDelete;
+
+  /// No description provided for @cleanupNoneSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one history type.'**
+  String get cleanupNoneSelected;
+
+  /// No description provided for @cleanupNoRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching records were found before this date.'**
+  String get cleanupNoRecords;
+
+  /// No description provided for @cleanupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected history was deleted and the database compacted.'**
+  String get cleanupDone;
+
+  /// No description provided for @cleanupSalesDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales (also removes linked credits and payments)'**
+  String get cleanupSalesDetails;
+
+  /// No description provided for @cleanupAuditLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit logs'**
+  String get cleanupAuditLogs;
+
   /// No description provided for @setupAdminFullName.
   ///
   /// In en, this message translates to:

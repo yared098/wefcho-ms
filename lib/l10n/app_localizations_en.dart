@@ -267,6 +267,77 @@ class AppLocalizationsEn extends AppLocalizations {
       'A Wefcho-MS folder will be created inside your selection.';
 
   @override
+  String get setupStorageAndroidInfo =>
+      'Android keeps live data in its protected app folder. Use Backup & Restore to save a copy where you choose.';
+
+  @override
+  String get cleanupTitle => 'History cleanup';
+
+  @override
+  String get cleanupSubtitle =>
+      'Remove old records and reclaim local database space.';
+
+  @override
+  String get cleanupRetention => 'Keep recent history';
+
+  @override
+  String get cleanupOneMonth => 'Older than 1 month';
+
+  @override
+  String get cleanupThreeMonths => 'Older than 3 months';
+
+  @override
+  String get cleanupCustomDate => 'Choose a cutoff date';
+
+  @override
+  String get cleanupChooseDate => 'Delete records before';
+
+  @override
+  String get cleanupBenefits => 'Benefits';
+
+  @override
+  String get cleanupBenefitsBody =>
+      'Can reduce database size and keep history lists shorter.';
+
+  @override
+  String get cleanupRisks => 'Risks';
+
+  @override
+  String get cleanupRisksBody =>
+      'Deletion is permanent. Sales cleanup also removes linked credits and payments, including unpaid balances. Payment cleanup recalculates sale and credit balances. Clearing sales or stock movement history does not change current stock quantities. Export or back up records you may need first.';
+
+  @override
+  String get cleanupReview => 'Review records to delete';
+
+  @override
+  String get cleanupConfirmTitle => 'Confirm permanent cleanup';
+
+  @override
+  String get cleanupAcknowledge =>
+      'I understand these records cannot be restored from the app.';
+
+  @override
+  String get cleanupDelete => 'Delete selected history';
+
+  @override
+  String get cleanupNoneSelected => 'Select at least one history type.';
+
+  @override
+  String get cleanupNoRecords =>
+      'No matching records were found before this date.';
+
+  @override
+  String get cleanupDone =>
+      'Selected history was deleted and the database compacted.';
+
+  @override
+  String get cleanupSalesDetails =>
+      'Sales (also removes linked credits and payments)';
+
+  @override
+  String get cleanupAuditLogs => 'Audit logs';
+
+  @override
   String get setupAdminFullName => 'Administrator Full Name';
 
   @override

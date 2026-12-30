@@ -260,6 +260,72 @@ class AppLocalizationsAm extends AppLocalizations {
   String get setupStorageFolderInfo => 'በመረጡት ቦታ ውስጥ Wefcho-MS አቃፊ ይፈጠራል።';
 
   @override
+  String get setupStorageAndroidInfo =>
+      'Android የቀጥታ ውሂቡን በጥበቃ ባለው የመተግበሪያ አቃፊ ያስቀምጣል። ቅጂ ወደ መረጡት ቦታ ለማስቀመጥ ምትኬና መመለስን ይጠቀሙ።';
+
+  @override
+  String get cleanupTitle => 'የታሪክ ማጽዳት';
+
+  @override
+  String get cleanupSubtitle => 'የቆዩ መዝገቦችን በማስወገድ የውሂብ ቦታ ያስለቅቁ።';
+
+  @override
+  String get cleanupRetention => 'የቅርብ ጊዜ ታሪክን አቆይ';
+
+  @override
+  String get cleanupOneMonth => 'ከ1 ወር በፊት';
+
+  @override
+  String get cleanupThreeMonths => 'ከ3 ወር በፊት';
+
+  @override
+  String get cleanupCustomDate => 'የመጨረሻ ቀን ይምረጡ';
+
+  @override
+  String get cleanupChooseDate => 'ከዚህ ቀን በፊት ያሉ መዝገቦችን ሰርዝ';
+
+  @override
+  String get cleanupBenefits => 'ጥቅሞች';
+
+  @override
+  String get cleanupBenefitsBody =>
+      'የውሂብ መጠንን ሊቀንስ እና የታሪክ ዝርዝሮችን አጭር ሊያደርግ ይችላል።';
+
+  @override
+  String get cleanupRisks => 'አደጋዎች';
+
+  @override
+  String get cleanupRisksBody =>
+      'ስረዛው ቋሚ ነው። የሽያጭ ማጽዳት የተያያዙ ብድሮችንና ክፍያዎችን፣ ያልተከፈሉ ቀሪዎችንም ያስወግዳል። የክፍያ ማጽዳት የሽያጭና የብድር ቀሪዎችን ያስተካክላል። የሚያስፈልጉዎትን መዝገቦች መጀመሪያ ያስቀምጡ።';
+
+  @override
+  String get cleanupReview => 'የሚሰረዙ መዝገቦችን ይመልከቱ';
+
+  @override
+  String get cleanupConfirmTitle => 'ቋሚ ማጽዳትን ያረጋግጡ';
+
+  @override
+  String get cleanupAcknowledge => 'እነዚህ መዝገቦች ከመተግበሪያው መመለስ እንደማይችሉ ተረድቻለሁ።';
+
+  @override
+  String get cleanupDelete => 'የተመረጠውን ታሪክ ሰርዝ';
+
+  @override
+  String get cleanupNoneSelected => 'ቢያንስ አንድ የታሪክ አይነት ይምረጡ።';
+
+  @override
+  String get cleanupNoRecords => 'ከዚህ ቀን በፊት የሚሰረዙ መዝገቦች አልተገኙም።';
+
+  @override
+  String get cleanupDone => 'የተመረጠው ታሪክ ተሰርዟል፣ የውሂብ ጎታውም ተጠቅጥቋል።';
+
+  @override
+  String get cleanupSalesDetails => 'ሽያጭ (የተያያዙ ብድሮችንና ክፍያዎችንም ያስወግዳል)';
+
+  @override
+  String get cleanupAuditLogs => 'የኦዲት መዝገቦች';
+
+  @override
   String get setupAdminFullName => 'የአስተዳዳሪ ሙሉ ስም';
 
   @override

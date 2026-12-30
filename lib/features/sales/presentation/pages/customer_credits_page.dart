@@ -33,8 +33,9 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final List<CreditTransaction> items =
-        await _repo.listCredits(statusFilter: _statusFilter);
+    final List<CreditTransaction> items = await _repo.listCredits(
+      statusFilter: _statusFilter,
+    );
     if (mounted) {
       setState(() {
         _credits = items;
@@ -74,9 +75,8 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
                         children: <Widget>[
                           Text(
                             '${l10n.custOutstanding}: ${credit.outstandingBalance.toStringAsFixed(2)} ${auth.settings.currencyCode}',
-                            style: Theme.of(ctx).textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            style: Theme.of(ctx).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 16),
                           if (error != null) ...<Widget>[
@@ -156,14 +156,14 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
                         onPressed: () async {
                           if (!formKey.currentState!.validate()) return;
                           try {
-                            final PaymentRecord p =
-                                await _repo.recordCreditPayment(
-                              creditId: credit.id,
-                              amount: double.parse(amountCtrl.text),
-                              paymentMethod: method,
-                              notes: notesCtrl.text,
-                              actorUserId: auth.user.id,
-                            );
+                            final PaymentRecord p = await _repo
+                                .recordCreditPayment(
+                                  creditId: credit.id,
+                                  amount: double.parse(amountCtrl.text),
+                                  paymentMethod: method,
+                                  notes: notesCtrl.text,
+                                  actorUserId: auth.user.id,
+                                );
                             if (ctx.mounted) Navigator.of(ctx).pop(p);
                           } catch (e) {
                             setSheetState(() => error = e.toString());
@@ -212,8 +212,9 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AuthState auth = context.watch<AuthCubit>().state;
-    final String currency =
-        auth is AuthAuthenticated ? auth.settings.currencyCode : 'ETB';
+    final String currency = auth is AuthAuthenticated
+        ? auth.settings.currencyCode
+        : 'ETB';
     final bool canPay =
         auth is AuthAuthenticated && auth.canCreate(AppModules.payments);
     final DateFormat fmt = DateFormat('yyyy-MM-dd');
@@ -269,71 +270,174 @@ class _CustomerCreditsPageState extends State<CustomerCreditsPage> {
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _credits.isEmpty
-                  ? Center(child: Text(l10n.creditNoCredits))
-                  : Card(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: DataTable(
-                          columns: <DataColumn>[
-                            DataColumn(label: Text(l10n.navCustomers)),
-                            DataColumn(label: Text(l10n.custPhone)),
-                            DataColumn(label: Text('${l10n.commonTotal} ($currency)')),
-                            DataColumn(
-                              label: Text('${l10n.salesPaidAmount} ($currency)'),
-                            ),
-                            DataColumn(
-                              label: Text('${l10n.custOutstanding} ($currency)'),
-                            ),
-                            DataColumn(label: Text(l10n.creditDueDate)),
-                            DataColumn(label: Text(l10n.commonStatus)),
-                            DataColumn(label: Text(l10n.commonActions)),
-                          ],
-                          rows: _credits.map((CreditTransaction c) {
-                            return DataRow(
-                              cells: <DataCell>[
-                                DataCell(Text(c.customerName)),
-                                DataCell(Text(c.customerPhone)),
-                                DataCell(Text(c.totalAmount.toStringAsFixed(2))),
-                                DataCell(
-                                  Text(c.totalPaidAmount.toStringAsFixed(2)),
-                                ),
-                                DataCell(
-                                  Text(
-                                    c.outstandingBalance.toStringAsFixed(2),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
+              ? Center(child: Text(l10n.creditNoCredits))
+              : Card(
+                  child: MediaQuery.sizeOf(context).width < 640
+                      ? ListView.separated(
+                          padding: const EdgeInsets.all(8),
+                          itemCount: _credits.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 6),
+                          itemBuilder: (BuildContext context, int i) {
+                            final CreditTransaction credit = _credits[i];
+                            return Card(
+                              margin: EdgeInsets.zero,
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Row(
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: Text(
+                                            credit.customerName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                          ),
+                                        ),
+                                        Chip(
+                                          label: Text(
+                                            _localizeStatus(
+                                              l10n,
+                                              credit.status,
+                                            ),
+                                          ),
+                                          visualDensity: VisualDensity.compact,
+                                          padding: EdgeInsets.zero,
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                ),
-                                DataCell(Text(fmt.format(c.dueDate))),
-                                DataCell(
-                                  Chip(
-                                    label: Text(_localizeStatus(l10n, c.status)),
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                ),
-                                DataCell(
-                                  c.outstandingBalance > 0.009 && canPay
-                                      ? FilledButton.tonalIcon(
+                                    Text(
+                                      '${credit.customerPhone} · ${l10n.creditDueDate}: ${fmt.format(credit.dueDate)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                    const SizedBox(height: 7),
+                                    Wrap(
+                                      spacing: 14,
+                                      runSpacing: 4,
+                                      children: <Widget>[
+                                        Text(
+                                          '${l10n.commonTotal}: ${credit.totalAmount.toStringAsFixed(2)} $currency',
+                                        ),
+                                        Text(
+                                          '${l10n.salesPaidAmount}: ${credit.totalPaidAmount.toStringAsFixed(2)} $currency',
+                                        ),
+                                        Text(
+                                          '${l10n.custOutstanding}: ${credit.outstandingBalance.toStringAsFixed(2)} $currency',
+                                        ),
+                                      ],
+                                    ),
+                                    if (credit.outstandingBalance > 0.009 &&
+                                        canPay) ...<Widget>[
+                                      const SizedBox(height: 8),
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: FilledButton.tonalIcon(
                                           onPressed: () =>
-                                              _showPaymentSheet(c),
+                                              _showPaymentSheet(credit),
                                           icon: const Icon(
                                             Icons.payments_outlined,
-                                            size: 16,
+                                            size: 17,
                                           ),
                                           label: Text(l10n.creditRecordPayment),
-                                        )
-                                      : const Text('-'),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
-                              ],
+                              ),
                             );
-                          }).toList(),
+                          },
+                        )
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: DataTable(
+                              columns: <DataColumn>[
+                                DataColumn(label: Text(l10n.navCustomers)),
+                                DataColumn(label: Text(l10n.custPhone)),
+                                DataColumn(
+                                  label: Text(
+                                    '${l10n.commonTotal} ($currency)',
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    '${l10n.salesPaidAmount} ($currency)',
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    '${l10n.custOutstanding} ($currency)',
+                                  ),
+                                ),
+                                DataColumn(label: Text(l10n.creditDueDate)),
+                                DataColumn(label: Text(l10n.commonStatus)),
+                                DataColumn(label: Text(l10n.commonActions)),
+                              ],
+                              rows: _credits.map((CreditTransaction c) {
+                                return DataRow(
+                                  cells: <DataCell>[
+                                    DataCell(Text(c.customerName)),
+                                    DataCell(Text(c.customerPhone)),
+                                    DataCell(
+                                      Text(c.totalAmount.toStringAsFixed(2)),
+                                    ),
+                                    DataCell(
+                                      Text(
+                                        c.totalPaidAmount.toStringAsFixed(2),
+                                      ),
+                                    ),
+                                    DataCell(
+                                      Text(
+                                        c.outstandingBalance.toStringAsFixed(2),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                    DataCell(Text(fmt.format(c.dueDate))),
+                                    DataCell(
+                                      Chip(
+                                        label: Text(
+                                          _localizeStatus(l10n, c.status),
+                                        ),
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                    ),
+                                    DataCell(
+                                      c.outstandingBalance > 0.009 && canPay
+                                          ? FilledButton.tonalIcon(
+                                              onPressed: () =>
+                                                  _showPaymentSheet(c),
+                                              icon: const Icon(
+                                                Icons.payments_outlined,
+                                                size: 16,
+                                              ),
+                                              label: Text(
+                                                l10n.creditRecordPayment,
+                                              ),
+                                            )
+                                          : const Text('-'),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
+                ),
         ),
       ],
     );

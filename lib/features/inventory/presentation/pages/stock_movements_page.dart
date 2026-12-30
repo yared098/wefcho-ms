@@ -189,42 +189,117 @@ class _StockMovementsPageState extends State<StockMovementsPage> {
               : _movements.isEmpty
               ? Center(child: Text(l10n.dashNoMovements))
               : Card(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: DataTable(
-                        columns: <DataColumn>[
-                          DataColumn(label: Text(l10n.commonDate)),
-                          DataColumn(label: Text(l10n.prodName)),
-                          DataColumn(label: Text(l10n.whMovementType)),
-                          const DataColumn(label: Text('Prev')),
-                          DataColumn(label: Text('+${l10n.whIn}')),
-                          DataColumn(label: Text('-${l10n.whOut}')),
-                          const DataColumn(label: Text('New')),
-                          DataColumn(label: Text(l10n.authUsername)),
-                          DataColumn(label: Text(l10n.whReason)),
-                        ],
-                        rows: _movements.map((StockMovement m) {
-                          return DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text(fmt.format(m.createdAt))),
-                              DataCell(Text(m.productName)),
-                              DataCell(Text(m.movementType)),
-                              DataCell(Text('${m.previousQuantity}')),
-                              DataCell(Text('${m.addedQuantity}')),
-                              DataCell(Text('${m.removedQuantity}')),
-                              DataCell(
-                                Text('${m.newQuantity} ${m.productUnit}'),
+                  child: MediaQuery.sizeOf(context).width < 640
+                      ? ListView.separated(
+                          padding: const EdgeInsets.all(8),
+                          itemCount: _movements.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 6),
+                          itemBuilder: (BuildContext context, int i) {
+                            final StockMovement movement = _movements[i];
+                            return Card(
+                              margin: EdgeInsets.zero,
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Row(
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: Text(
+                                            movement.productName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                          ),
+                                        ),
+                                        Chip(
+                                          label: Text(movement.movementType),
+                                          visualDensity: VisualDensity.compact,
+                                          padding: EdgeInsets.zero,
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      fmt.format(movement.createdAt),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Wrap(
+                                      spacing: 14,
+                                      runSpacing: 3,
+                                      children: <Widget>[
+                                        Text(
+                                          'Prev: ${movement.previousQuantity}',
+                                        ),
+                                        Text('+${movement.addedQuantity}'),
+                                        Text('-${movement.removedQuantity}'),
+                                        Text(
+                                          '${l10n.commonTotal}: ${movement.newQuantity} ${movement.productUnit}',
+                                        ),
+                                      ],
+                                    ),
+                                    if (movement.reason?.isNotEmpty ==
+                                        true) ...<Widget>[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        movement.reason!,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall,
+                                      ),
+                                    ],
+                                  ],
+                                ),
                               ),
-                              DataCell(Text(m.username ?? 'system')),
-                              DataCell(Text(m.reason ?? '-')),
-                            ],
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  ),
+                            );
+                          },
+                        )
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: DataTable(
+                              columns: <DataColumn>[
+                                DataColumn(label: Text(l10n.commonDate)),
+                                DataColumn(label: Text(l10n.prodName)),
+                                DataColumn(label: Text(l10n.whMovementType)),
+                                const DataColumn(label: Text('Prev')),
+                                DataColumn(label: Text('+${l10n.whIn}')),
+                                DataColumn(label: Text('-${l10n.whOut}')),
+                                const DataColumn(label: Text('New')),
+                                DataColumn(label: Text(l10n.authUsername)),
+                                DataColumn(label: Text(l10n.whReason)),
+                              ],
+                              rows: _movements.map((StockMovement m) {
+                                return DataRow(
+                                  cells: <DataCell>[
+                                    DataCell(Text(fmt.format(m.createdAt))),
+                                    DataCell(Text(m.productName)),
+                                    DataCell(Text(m.movementType)),
+                                    DataCell(Text('${m.previousQuantity}')),
+                                    DataCell(Text('${m.addedQuantity}')),
+                                    DataCell(Text('${m.removedQuantity}')),
+                                    DataCell(
+                                      Text('${m.newQuantity} ${m.productUnit}'),
+                                    ),
+                                    DataCell(Text(m.username ?? 'system')),
+                                    DataCell(Text(m.reason ?? '-')),
+                                  ],
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        ),
                 ),
         ),
       ],

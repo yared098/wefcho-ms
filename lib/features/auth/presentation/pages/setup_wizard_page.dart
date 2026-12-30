@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:file_picker/file_picker.dart';
@@ -63,6 +65,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
           database: sl<AppDatabase>(),
         );
       }
+      if (!mounted) return;
       await context.read<AuthCubit>().completeInitialSetup(
         businessName: _businessNameController.text,
         adminFullName: _fullNameController.text,
@@ -281,7 +284,9 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                                       ),
                                       const SizedBox(height: 3),
                                       Text(
-                                        l10n.setupStorageFolderInfo,
+                                        Platform.isAndroid
+                                            ? l10n.setupStorageAndroidInfo
+                                            : l10n.setupStorageFolderInfo,
                                         style: theme.textTheme.bodySmall
                                             ?.copyWith(
                                               color: theme
@@ -291,8 +296,10 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                                       ),
                                       const SizedBox(height: 3),
                                       Text(
-                                        _storageParentPath ??
-                                            l10n.setupStorageDefault,
+                                        Platform.isAndroid
+                                            ? l10n.setupStorageDefault
+                                            : _storageParentPath ??
+                                                  l10n.setupStorageDefault,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: theme.textTheme.bodySmall
@@ -311,12 +318,12 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                               onPressed: _submitting
                                   ? null
                                   : () async {
-                                      // ignore: deprecated_member_use
-                                      final String? selected =
-                                          await FilePicker.getDirectoryPath();
+                                      final Uri? selected =
+                                          await FilePicker.pickDirectory();
                                       if (selected != null && mounted) {
                                         setState(
-                                          () => _storageParentPath = selected,
+                                          () => _storageParentPath = selected
+                                              .toFilePath(),
                                         );
                                       }
                                     },
@@ -331,7 +338,9 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                                   const SizedBox(height: 12),
                                   Align(
                                     alignment: Alignment.centerRight,
-                                    child: chooseButton,
+                                    child: Platform.isAndroid
+                                        ? const SizedBox.shrink()
+                                        : chooseButton,
                                   ),
                                 ],
                               );
@@ -340,7 +349,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                               children: [
                                 Expanded(child: details),
                                 const SizedBox(width: 12),
-                                chooseButton,
+                                if (!Platform.isAndroid) chooseButton,
                               ],
                             );
                           },

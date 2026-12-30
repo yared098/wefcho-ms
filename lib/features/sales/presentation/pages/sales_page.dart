@@ -196,9 +196,15 @@ class _SalesPageState extends State<SalesPage>
     final String currency = auth is AuthAuthenticated
         ? auth.settings.currencyCode
         : 'ETB';
+    final bool compactLayout = MediaQuery.sizeOf(context).width < 600;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+      padding: EdgeInsets.fromLTRB(
+        compactLayout ? 4 : 18,
+        compactLayout ? 4 : 12,
+        compactLayout ? 4 : 18,
+        compactLayout ? 4 : 18,
+      ),
       child: Column(
         children: <Widget>[
           Card(
@@ -222,7 +228,7 @@ class _SalesPageState extends State<SalesPage>
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: compactLayout ? 8 : 14),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
@@ -256,10 +262,11 @@ class _SalesPageState extends State<SalesPage>
     final double balanceDue = (_total - paidVal).clamp(0, double.infinity);
     final bool isCredit = balanceDue > 0.009;
     final bool isWide = MediaQuery.sizeOf(context).width >= 900;
+    final double panelPadding = isWide ? 16 : 10;
 
     final Widget productsPanel = Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(panelPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -315,7 +322,7 @@ class _SalesPageState extends State<SalesPage>
                   : ListView.separated(
                       padding: const EdgeInsets.only(bottom: 4),
                       itemCount: filtered.length,
-                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (BuildContext context, int i) {
                         final Product p = filtered[i];
                         final Color stockColor = p.isOutOfStock
@@ -398,7 +405,7 @@ class _SalesPageState extends State<SalesPage>
 
     final Widget cartPanel = Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(panelPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -790,68 +797,170 @@ class _SalesPageState extends State<SalesPage>
           child: _sales.isEmpty
               ? Center(child: Text(l10n.salesNoSales))
               : Card(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: DataTable(
-                        columns: <DataColumn>[
-                          DataColumn(label: Text(l10n.salesReceiptNumber)),
-                          DataColumn(label: Text(l10n.commonDate)),
-                          DataColumn(label: Text(l10n.navCustomers)),
-                          DataColumn(
-                            label: Text('${l10n.commonTotal} ($currency)'),
+                  child: MediaQuery.sizeOf(context).width < 640
+                      ? ListView.separated(
+                          padding: const EdgeInsets.all(8),
+                          itemCount: _sales.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 6),
+                          itemBuilder: (BuildContext context, int i) {
+                            final SaleRecord sale = _sales[i];
+                            return Card(
+                              margin: EdgeInsets.zero,
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Row(
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: Text(
+                                            sale.receiptNumber,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                          ),
+                                        ),
+                                        Chip(
+                                          label: Text(
+                                            sale.paymentStatus.toUpperCase(),
+                                          ),
+                                          visualDensity: VisualDensity.compact,
+                                          padding: EdgeInsets.zero,
+                                        ),
+                                        IconButton(
+                                          visualDensity: VisualDensity.compact,
+                                          tooltip: l10n.payReceipt,
+                                          icon: const Icon(
+                                            Icons.print_outlined,
+                                            size: 19,
+                                          ),
+                                          onPressed: auth is AuthAuthenticated
+                                              ? () async {
+                                                  final items = await _salesRepo
+                                                      .getSaleItems(sale.id);
+                                                  final bytes =
+                                                      await PdfReceiptService.buildSaleReceipt(
+                                                        settings: auth.settings,
+                                                        sale: sale,
+                                                        items: items,
+                                                      );
+                                                  await Printing.layoutPdf(
+                                                    onLayout: (_) async =>
+                                                        bytes,
+                                                  );
+                                                }
+                                              : null,
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      '${sale.customerName ?? l10n.salesWalkInCustomer} · ${fmt.format(sale.saleDate)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                    const SizedBox(height: 7),
+                                    Wrap(
+                                      spacing: 12,
+                                      runSpacing: 4,
+                                      children: <Widget>[
+                                        Text(
+                                          '${l10n.commonTotal}: ${sale.totalAmount.toStringAsFixed(2)} $currency',
+                                        ),
+                                        Text(
+                                          '${l10n.salesPaidAmount}: ${sale.paidAmount.toStringAsFixed(2)}',
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        )
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: DataTable(
+                              columns: <DataColumn>[
+                                DataColumn(
+                                  label: Text(l10n.salesReceiptNumber),
+                                ),
+                                DataColumn(label: Text(l10n.commonDate)),
+                                DataColumn(label: Text(l10n.navCustomers)),
+                                DataColumn(
+                                  label: Text(
+                                    '${l10n.commonTotal} ($currency)',
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    '${l10n.salesPaidAmount} ($currency)',
+                                  ),
+                                ),
+                                DataColumn(label: Text(l10n.commonStatus)),
+                                DataColumn(label: Text(l10n.payReceipt)),
+                              ],
+                              rows: _sales.map((SaleRecord s) {
+                                return DataRow(
+                                  cells: <DataCell>[
+                                    DataCell(Text(s.receiptNumber)),
+                                    DataCell(Text(fmt.format(s.saleDate))),
+                                    DataCell(
+                                      Text(
+                                        s.customerName ??
+                                            l10n.salesWalkInCustomer,
+                                      ),
+                                    ),
+                                    DataCell(
+                                      Text(s.totalAmount.toStringAsFixed(2)),
+                                    ),
+                                    DataCell(
+                                      Text(s.paidAmount.toStringAsFixed(2)),
+                                    ),
+                                    DataCell(
+                                      Chip(
+                                        label: Text(
+                                          s.paymentStatus.toUpperCase(),
+                                        ),
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                    ),
+                                    DataCell(
+                                      IconButton(
+                                        icon: const Icon(Icons.print_outlined),
+                                        onPressed: auth is AuthAuthenticated
+                                            ? () async {
+                                                final items = await _salesRepo
+                                                    .getSaleItems(s.id);
+                                                final bytes =
+                                                    await PdfReceiptService.buildSaleReceipt(
+                                                      settings: auth.settings,
+                                                      sale: s,
+                                                      items: items,
+                                                    );
+                                                await Printing.layoutPdf(
+                                                  onLayout: (_) async => bytes,
+                                                );
+                                              }
+                                            : null,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
+                            ),
                           ),
-                          DataColumn(
-                            label: Text('${l10n.salesPaidAmount} ($currency)'),
-                          ),
-                          DataColumn(label: Text(l10n.commonStatus)),
-                          DataColumn(label: Text(l10n.payReceipt)),
-                        ],
-                        rows: _sales.map((SaleRecord s) {
-                          return DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text(s.receiptNumber)),
-                              DataCell(Text(fmt.format(s.saleDate))),
-                              DataCell(
-                                Text(
-                                  s.customerName ?? l10n.salesWalkInCustomer,
-                                ),
-                              ),
-                              DataCell(Text(s.totalAmount.toStringAsFixed(2))),
-                              DataCell(Text(s.paidAmount.toStringAsFixed(2))),
-                              DataCell(
-                                Chip(
-                                  label: Text(s.paymentStatus.toUpperCase()),
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                              ),
-                              DataCell(
-                                IconButton(
-                                  icon: const Icon(Icons.print_outlined),
-                                  onPressed: auth is AuthAuthenticated
-                                      ? () async {
-                                          final items = await _salesRepo
-                                              .getSaleItems(s.id);
-                                          final bytes =
-                                              await PdfReceiptService.buildSaleReceipt(
-                                                settings: auth.settings,
-                                                sale: s,
-                                                items: items,
-                                              );
-                                          await Printing.layoutPdf(
-                                            onLayout: (_) async => bytes,
-                                          );
-                                        }
-                                      : null,
-                                ),
-                              ),
-                            ],
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  ),
+                        ),
                 ),
         ),
       ],

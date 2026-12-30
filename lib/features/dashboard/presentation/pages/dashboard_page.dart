@@ -61,9 +61,7 @@ class _DashboardPageState extends State<DashboardPage> {
       builder: (BuildContext context, BoxConstraints constraints) {
         final double width = constraints.maxWidth;
         final bool isWide = width >= 860;
-        final double kpiWidth = width < 480
-            ? width
-            : (width < 720 ? (width - 14) / 2 : 215);
+        final double kpiWidth = width < 720 ? (width - 14) / 2 : 215;
 
         final List<Widget> chartCards = <Widget>[
           Card(
@@ -464,7 +462,9 @@ class _KpiCard extends StatelessWidget {
       width: width,
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: EdgeInsets.all(
+            MediaQuery.sizeOf(context).width < 600 ? 10 : 14,
+          ),
           child: Row(
             children: <Widget>[
               Icon(icon, size: 26, color: accent ?? theme.colorScheme.primary),

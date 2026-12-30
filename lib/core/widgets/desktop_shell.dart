@@ -272,38 +272,129 @@ class DesktopShell extends StatelessWidget {
     );
 
     if (!isDesktop) {
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(activeItem.labelBuilder(l10n)),
-          actions: <Widget>[
-            IconButton(
-              tooltip: l10n.offlineBadge,
-              icon: Icon(
-                Icons.storage_outlined,
-                color: theme.colorScheme.primary,
-              ),
-              onPressed: () {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(l10n.offlineBadge)));
-              },
-            ),
-            if (authState is AuthAuthenticated)
-              _buildUserMenu(context, l10n, authState, true),
-          ],
+      final int mobileIndex = currentLocation.startsWith(AppRoutes.dashboard)
+          ? 0
+          : currentLocation.startsWith(AppRoutes.products) ||
+                currentLocation.startsWith(AppRoutes.categories)
+          ? 1
+          : currentLocation.startsWith(AppRoutes.sales) ||
+                currentLocation.startsWith(AppRoutes.payments)
+          ? 2
+          : currentLocation.startsWith(AppRoutes.customers) ||
+                currentLocation.startsWith(AppRoutes.customerCredits)
+          ? 3
+          : 4;
+      final ThemeData compactTheme = theme.copyWith(
+        visualDensity: VisualDensity.compact,
+        inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 11,
+          ),
         ),
-        drawer: Drawer(
-          child: SafeArea(
-            child: _buildSidebarContent(
-              context,
-              l10n,
-              theme,
-              authState,
-              visibleItems,
-              closeDrawerOnTap: true,
+      );
+      return Theme(
+        data: compactTheme,
+        child: Scaffold(
+          appBar: AppBar(
+            toolbarHeight: 52,
+            title: Text(
+              activeItem.labelBuilder(l10n),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            actions: <Widget>[
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: l10n.offlineBadge,
+                icon: Icon(
+                  Icons.storage_outlined,
+                  color: theme.colorScheme.primary,
+                ),
+                onPressed: () {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(l10n.offlineBadge)));
+                },
+              ),
+              if (authState is AuthAuthenticated)
+                _buildUserMenu(context, l10n, authState, true),
+            ],
+          ),
+          drawer: Drawer(
+            width: screenWidth < 360 ? screenWidth * 0.88 : 304,
+            child: SafeArea(
+              child: _buildSidebarContent(
+                context,
+                l10n,
+                theme,
+                authState,
+                visibleItems,
+                closeDrawerOnTap: true,
+              ),
+            ),
+          ),
+          body: Padding(padding: const EdgeInsets.all(8), child: child),
+          bottomNavigationBar: NavigationBarTheme(
+            data: NavigationBarThemeData(
+              height: 62,
+              labelTextStyle: WidgetStatePropertyAll<TextStyle?>(
+                theme.textTheme.labelSmall?.copyWith(fontSize: 10.5),
+              ),
+            ),
+            child: Builder(
+              builder: (BuildContext scaffoldContext) => NavigationBar(
+                selectedIndex: mobileIndex,
+                onDestinationSelected: (int index) {
+                  switch (index) {
+                    case 0:
+                      context.go(AppRoutes.dashboard);
+                      break;
+                    case 1:
+                      context.go(AppRoutes.products);
+                      break;
+                    case 2:
+                      context.go(AppRoutes.sales);
+                      break;
+                    case 3:
+                      context.go(AppRoutes.customers);
+                      break;
+                    default:
+                      Scaffold.of(scaffoldContext).openDrawer();
+                      break;
+                  }
+                },
+                destinations: <NavigationDestination>[
+                  NavigationDestination(
+                    icon: const Icon(Icons.dashboard_outlined),
+                    selectedIcon: const Icon(Icons.dashboard_rounded),
+                    label: l10n.navDashboard,
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.inventory_2_outlined),
+                    selectedIcon: const Icon(Icons.inventory_2_rounded),
+                    label: l10n.navProducts,
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.point_of_sale_outlined),
+                    selectedIcon: const Icon(Icons.point_of_sale_rounded),
+                    label: l10n.navSales,
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.people_outline),
+                    selectedIcon: const Icon(Icons.people_rounded),
+                    label: l10n.navCustomers,
+                  ),
+                  NavigationDestination(
+                    icon: const Icon(Icons.menu_rounded),
+                    label: l10n.commonActions,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-        body: Padding(padding: const EdgeInsets.all(12), child: child),
       );
     }
 

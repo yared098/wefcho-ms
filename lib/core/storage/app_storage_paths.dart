@@ -31,9 +31,22 @@ class AppStoragePaths {
     Directory root = Directory(p.join(appSupportDir.path, 'wefcho_ms'));
     if (await locationFile.exists()) {
       final String selectedPath = (await locationFile.readAsString()).trim();
-      if (selectedPath.isNotEmpty) root = Directory(selectedPath);
+      // Android's directory picker returns a SAF content URI, not a path that
+      // SQLite and dart:io can open. Keep live app data in its private folder.
+      if (selectedPath.isNotEmpty &&
+          !(Platform.isAndroid && selectedPath.startsWith('content://'))) {
+        root = Directory(selectedPath);
+      }
     }
-    return forDirectory(root);
+    try {
+      return await forDirectory(root);
+    } on FileSystemException {
+      if (!Platform.isAndroid ||
+          root.path == p.join(appSupportDir.path, 'wefcho_ms')) {
+        rethrow;
+      }
+      return forDirectory(Directory(p.join(appSupportDir.path, 'wefcho_ms')));
+    }
   }
 
   /// Copies all live app files into `<parent>/Wefcho-MS` and switches the

@@ -47,7 +47,12 @@ class CustomerHubPage extends StatelessWidget {
         children: [
           _CustomerHeader(l10n: l10n),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
+            padding: EdgeInsets.fromLTRB(
+              MediaQuery.sizeOf(context).width < 600 ? 8 : 20,
+              8,
+              MediaQuery.sizeOf(context).width < 600 ? 8 : 20,
+              8,
+            ),
             child: Card(
               margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
@@ -87,45 +92,60 @@ class _CustomerHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final bool compact = MediaQuery.sizeOf(context).width < 600;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 8 : 20,
+        compact ? 8 : 20,
+        compact ? 8 : 20,
+        4,
+      ),
       child: Card(
         margin: EdgeInsets.zero,
         color: theme.colorScheme.surfaceContainerLow,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 12 : 22,
+            vertical: compact ? 12 : 18,
+          ),
           child: Row(
             children: [
               Container(
-                width: 52,
-                height: 52,
+                width: compact ? 40 : 52,
+                height: compact ? 40 : 52,
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(
                   Icons.groups_outlined,
-                  size: 28,
+                  size: compact ? 22 : 28,
                   color: theme.colorScheme.onPrimaryContainer,
                 ),
               ),
-              const SizedBox(width: 16),
+              SizedBox(width: compact ? 10 : 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       l10n.navCustomers,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style:
+                          (compact
+                                  ? theme.textTheme.titleMedium
+                                  : theme.textTheme.headlineSmall)
+                              ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       l10n.customerHubSubtitle,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      style:
+                          (compact
+                                  ? theme.textTheme.bodySmall
+                                  : theme.textTheme.bodyMedium)
+                              ?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
                     ),
                   ],
                 ),

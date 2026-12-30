@@ -135,62 +135,155 @@ class _PaymentsPageState extends State<PaymentsPage> {
               : _payments.isEmpty
               ? Center(child: Text(l10n.payNoPayments))
               : Card(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: DataTable(
-                        columns: <DataColumn>[
-                          DataColumn(label: Text(l10n.salesReceiptNumber)),
-                          DataColumn(label: Text(l10n.commonDate)),
-                          DataColumn(label: Text(l10n.navCustomers)),
-                          DataColumn(
-                            label: Text('${l10n.salesPaidAmount} ($currency)'),
-                          ),
-                          DataColumn(label: Text(l10n.salesPaymentMethod)),
-                          DataColumn(label: Text(l10n.payRecordedBy)),
-                          DataColumn(label: Text(l10n.payReceipt)),
-                        ],
-                        rows: _payments.map((PaymentRecord p) {
-                          return DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text(p.receiptNumber)),
-                              DataCell(Text(fmt.format(p.paymentDate))),
-                              DataCell(
-                                Text(
-                                  p.customerName ?? l10n.salesWalkInCustomer,
+                  child: MediaQuery.sizeOf(context).width < 640
+                      ? ListView.separated(
+                          padding: const EdgeInsets.all(8),
+                          itemCount: _payments.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 6),
+                          itemBuilder: (BuildContext context, int i) {
+                            final PaymentRecord payment = _payments[i];
+                            return Card(
+                              margin: EdgeInsets.zero,
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Row(
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: Text(
+                                            payment.receiptNumber,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                          ),
+                                        ),
+                                        Text(
+                                          '${payment.amount.toStringAsFixed(2)} $currency',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleSmall
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                        IconButton(
+                                          visualDensity: VisualDensity.compact,
+                                          tooltip: l10n.payReceipt,
+                                          icon: const Icon(
+                                            Icons.print_outlined,
+                                            size: 19,
+                                          ),
+                                          onPressed: auth is AuthAuthenticated
+                                              ? () async {
+                                                  final bytes =
+                                                      await PdfReceiptService.buildPaymentReceipt(
+                                                        settings: auth.settings,
+                                                        payment: payment,
+                                                      );
+                                                  await Printing.layoutPdf(
+                                                    onLayout: (_) async =>
+                                                        bytes,
+                                                  );
+                                                }
+                                              : null,
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      '${payment.customerName ?? l10n.salesWalkInCustomer} · ${fmt.format(payment.paymentDate)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${payment.paymentMethod.toUpperCase()} · ${payment.username ?? 'system'}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              DataCell(Text(p.amount.toStringAsFixed(2))),
-                              DataCell(Text(p.paymentMethod.toUpperCase())),
-                              DataCell(Text(p.username ?? 'system')),
-                              DataCell(
-                                IconButton(
-                                  tooltip: l10n.payReceipt,
-                                  icon: const Icon(
-                                    Icons.print_outlined,
-                                    size: 20,
+                            );
+                          },
+                        )
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: DataTable(
+                              columns: <DataColumn>[
+                                DataColumn(
+                                  label: Text(l10n.salesReceiptNumber),
+                                ),
+                                DataColumn(label: Text(l10n.commonDate)),
+                                DataColumn(label: Text(l10n.navCustomers)),
+                                DataColumn(
+                                  label: Text(
+                                    '${l10n.salesPaidAmount} ($currency)',
                                   ),
-                                  onPressed: auth is AuthAuthenticated
-                                      ? () async {
-                                          final bytes =
-                                              await PdfReceiptService.buildPaymentReceipt(
-                                                settings: auth.settings,
-                                                payment: p,
-                                              );
-                                          await Printing.layoutPdf(
-                                            onLayout: (_) async => bytes,
-                                          );
-                                        }
-                                      : null,
                                 ),
-                              ),
-                            ],
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  ),
+                                DataColumn(
+                                  label: Text(l10n.salesPaymentMethod),
+                                ),
+                                DataColumn(label: Text(l10n.payRecordedBy)),
+                                DataColumn(label: Text(l10n.payReceipt)),
+                              ],
+                              rows: _payments.map((PaymentRecord p) {
+                                return DataRow(
+                                  cells: <DataCell>[
+                                    DataCell(Text(p.receiptNumber)),
+                                    DataCell(Text(fmt.format(p.paymentDate))),
+                                    DataCell(
+                                      Text(
+                                        p.customerName ??
+                                            l10n.salesWalkInCustomer,
+                                      ),
+                                    ),
+                                    DataCell(Text(p.amount.toStringAsFixed(2))),
+                                    DataCell(
+                                      Text(p.paymentMethod.toUpperCase()),
+                                    ),
+                                    DataCell(Text(p.username ?? 'system')),
+                                    DataCell(
+                                      IconButton(
+                                        tooltip: l10n.payReceipt,
+                                        icon: const Icon(
+                                          Icons.print_outlined,
+                                          size: 20,
+                                        ),
+                                        onPressed: auth is AuthAuthenticated
+                                            ? () async {
+                                                final bytes =
+                                                    await PdfReceiptService.buildPaymentReceipt(
+                                                      settings: auth.settings,
+                                                      payment: p,
+                                                    );
+                                                await Printing.layoutPdf(
+                                                  onLayout: (_) async => bytes,
+                                                );
+                                              }
+                                            : null,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                        ),
                 ),
         ),
       ],

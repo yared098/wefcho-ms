@@ -268,6 +268,77 @@ class AppLocalizationsSo extends AppLocalizations {
       'Galka Wefcho-MS ayaa laga dhex abuuri doonaa meesha aad doorato.';
 
   @override
+  String get setupStorageAndroidInfo =>
+      'Android xogta shaqaynaysa waxay ku kaydisaa gal app oo ammaan ah. Isticmaal Backup & Restore si aad nuqul ugu kaydiso meesha aad doorato.';
+
+  @override
+  String get cleanupTitle => 'Nadiifinta taariikhda';
+
+  @override
+  String get cleanupSubtitle =>
+      'Tirtir diiwaannada hore si boos looga helo kaydka gudaha.';
+
+  @override
+  String get cleanupRetention => 'Hay taariikhda dhow';
+
+  @override
+  String get cleanupOneMonth => 'Ka weyn 1 bil';
+
+  @override
+  String get cleanupThreeMonths => 'Ka weyn 3 bilood';
+
+  @override
+  String get cleanupCustomDate => 'Dooro taariikh go\'an';
+
+  @override
+  String get cleanupChooseDate => 'Tirtir diiwaannada ka hor';
+
+  @override
+  String get cleanupBenefits => 'Faa\'iidooyinka';
+
+  @override
+  String get cleanupBenefitsBody =>
+      'Waxay yarayn kartaa cabbirka xogta waxayna gaabin kartaa liisaska taariikhda.';
+
+  @override
+  String get cleanupRisks => 'Khataraha';
+
+  @override
+  String get cleanupRisksBody =>
+      'Tirtiristu waa joogto. Nadiifinta iibku waxay sidoo kale tirtiraysaa deymo iyo lacag-bixinno ku xiran, oo ay ku jiraan hadhaaga aan la bixin. Nadiifinta lacag-bixintu waxay dib u xisaabinaysaa hadhaaga iibka iyo deynta. Marka hore dhoofi ama kaydi diiwaannada aad u baahan karto.';
+
+  @override
+  String get cleanupReview => 'Dib u eeg diiwaannada la tirtirayo';
+
+  @override
+  String get cleanupConfirmTitle => 'Xaqiiji tirtirid joogto ah';
+
+  @override
+  String get cleanupAcknowledge =>
+      'Waan fahmay in diiwaannadan aan app-ka dib looga soo celin karin.';
+
+  @override
+  String get cleanupDelete => 'Tirtir taariikhda la doortay';
+
+  @override
+  String get cleanupNoneSelected => 'Dooro ugu yaraan hal nooc oo taariikh ah.';
+
+  @override
+  String get cleanupNoRecords =>
+      'Wax diiwaan ah lagama helin ka hor taariikhdan.';
+
+  @override
+  String get cleanupDone =>
+      'Taariikhda la doortay waa la tirtiray, xogtana waa la isku ururiyey.';
+
+  @override
+  String get cleanupSalesDetails =>
+      'Iibka (deynta iyo lacag-bixinnada ku xiran way la tirmayaan)';
+
+  @override
+  String get cleanupAuditLogs => 'Diiwaannada audit-ka';
+
+  @override
   String get setupAdminFullName => 'Magaca Buuxa ee Maamulaha';
 
   @override

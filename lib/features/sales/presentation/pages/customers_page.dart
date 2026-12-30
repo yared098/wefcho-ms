@@ -39,8 +39,9 @@ class _CustomersPageState extends State<CustomersPage> {
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final List<Customer> items =
-        await _repo.listCustomers(query: _searchCtrl.text);
+    final List<Customer> items = await _repo.listCustomers(
+      query: _searchCtrl.text,
+    );
     if (mounted) {
       setState(() {
         _customers = items;
@@ -54,14 +55,18 @@ class _CustomersPageState extends State<CustomersPage> {
     if (auth is! AuthAuthenticated) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-    final TextEditingController nameCtrl =
-        TextEditingController(text: existing?.fullName ?? '');
-    final TextEditingController phoneCtrl =
-        TextEditingController(text: existing?.phoneNumber ?? '');
-    final TextEditingController addressCtrl =
-        TextEditingController(text: existing?.address ?? '');
-    final TextEditingController notesCtrl =
-        TextEditingController(text: existing?.notes ?? '');
+    final TextEditingController nameCtrl = TextEditingController(
+      text: existing?.fullName ?? '',
+    );
+    final TextEditingController phoneCtrl = TextEditingController(
+      text: existing?.phoneNumber ?? '',
+    );
+    final TextEditingController addressCtrl = TextEditingController(
+      text: existing?.address ?? '',
+    );
+    final TextEditingController notesCtrl = TextEditingController(
+      text: existing?.notes ?? '',
+    );
 
     final bool? saved = await showRightSideSheet<bool>(
       context: context,
@@ -79,7 +84,9 @@ class _CustomersPageState extends State<CustomersPage> {
                   children: <Widget>[
                     TextFormField(
                       controller: nameCtrl,
-                      decoration: InputDecoration(labelText: l10n.usersFullName),
+                      decoration: InputDecoration(
+                        labelText: l10n.usersFullName,
+                      ),
                       validator: (String? v) => (v == null || v.trim().isEmpty)
                           ? l10n.validationRequired
                           : null,
@@ -93,7 +100,8 @@ class _CustomersPageState extends State<CustomersPage> {
                       ),
                       validator: (String? v) {
                         final String s = (v ?? '').trim();
-                        if (!RegExp(r'^(\+?\d{9,15}|0[79]\d{8})$').hasMatch(s)) {
+                        if (!RegExp(r'^(\+?\d{9,15}|0[79]\d{8})$')
+                            .hasMatch(s)) {
                           return l10n.validationPhone;
                         }
                         return null;
@@ -102,9 +110,7 @@ class _CustomersPageState extends State<CustomersPage> {
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: addressCtrl,
-                      decoration: InputDecoration(
-                        labelText: l10n.custAddress,
-                      ),
+                      decoration: InputDecoration(labelText: l10n.custAddress),
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -165,12 +171,15 @@ class _CustomersPageState extends State<CustomersPage> {
     final AuthState auth = context.read<AuthCubit>().state;
     if (auth is! AuthAuthenticated) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final List<SaleRecord> sales =
-        await _repo.listSales(customerId: customer.id);
-    final List<CreditTransaction> credits =
-        await _repo.listCredits(customerId: customer.id);
-    final List<PaymentRecord> payments =
-        await _repo.listPayments(customerId: customer.id);
+    final List<SaleRecord> sales = await _repo.listSales(
+      customerId: customer.id,
+    );
+    final List<CreditTransaction> credits = await _repo.listCredits(
+      customerId: customer.id,
+    );
+    final List<PaymentRecord> payments = await _repo.listPayments(
+      customerId: customer.id,
+    );
     if (!mounted) return;
     final DateFormat fmt = DateFormat('yyyy-MM-dd');
     final String currency = auth.settings.currencyCode;
@@ -191,20 +200,19 @@ class _CustomersPageState extends State<CustomersPage> {
                   Expanded(
                     child: Text(
                       '${l10n.custOutstanding}: ${customer.outstandingBalance.toStringAsFixed(2)} $currency',
-                      style: Theme.of(ctx).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                      style: Theme.of(ctx).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
                   OutlinedButton.icon(
                     onPressed: () async {
                       final bytes =
                           await PdfReceiptService.buildCustomerStatement(
-                        settings: auth.settings,
-                        customer: customer,
-                        credits: credits,
-                        payments: payments,
-                      );
+                            settings: auth.settings,
+                            customer: customer,
+                            credits: credits,
+                            payments: payments,
+                          );
                       await Printing.layoutPdf(onLayout: (_) async => bytes);
                     },
                     icon: const Icon(Icons.picture_as_pdf_outlined),
@@ -268,8 +276,9 @@ class _CustomersPageState extends State<CustomersPage> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AuthState auth = context.watch<AuthCubit>().state;
-    final String currency =
-        auth is AuthAuthenticated ? auth.settings.currencyCode : 'ETB';
+    final String currency = auth is AuthAuthenticated
+        ? auth.settings.currencyCode
+        : 'ETB';
     final bool canCreate =
         auth is AuthAuthenticated && auth.canCreate(AppModules.customers);
     final bool canEdit =
@@ -307,73 +316,174 @@ class _CustomersPageState extends State<CustomersPage> {
           child: _loading
               ? const Center(child: CircularProgressIndicator())
               : _customers.isEmpty
-                  ? Center(child: Text(l10n.custNoCustomers))
-                  : Card(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: DataTable(
-                          columns: <DataColumn>[
-                            DataColumn(label: Text(l10n.usersFullName)),
-                            DataColumn(label: Text(l10n.custPhone)),
-                            DataColumn(label: Text(l10n.custAddress)),
-                            DataColumn(
-                              label: Text('${l10n.custOutstanding} ($currency)'),
-                            ),
-                            DataColumn(label: Text(l10n.commonActions)),
-                          ],
-                          rows: _customers.map((Customer c) {
-                            return DataRow(
-                              cells: <DataCell>[
-                                DataCell(Text(c.fullName)),
-                                DataCell(Text(c.phoneNumber)),
-                                DataCell(Text(c.address ?? '-')),
-                                DataCell(
-                                  Text(
-                                    c.outstandingBalance.toStringAsFixed(2),
-                                    style: TextStyle(
-                                      fontWeight: c.outstandingBalance > 0
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                      color: c.outstandingBalance > 0
-                                          ? Theme.of(context).colorScheme.error
-                                          : null,
-                                    ),
-                                  ),
-                                ),
-                                DataCell(
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      IconButton(
-                                        tooltip: l10n.custViewProfile,
-                                        icon: const Icon(
-                                          Icons.visibility_outlined,
-                                          size: 20,
-                                        ),
-                                        onPressed: () => _showProfileSheet(c),
-                                      ),
-                                      if (canEdit)
-                                        IconButton(
-                                          tooltip: l10n.commonEdit,
-                                          icon: const Icon(
-                                            Icons.edit_outlined,
-                                            size: 20,
+              ? Center(child: Text(l10n.custNoCustomers))
+              : Card(
+                  child: MediaQuery.sizeOf(context).width < 640
+                      ? ListView.separated(
+                          padding: const EdgeInsets.all(8),
+                          itemCount: _customers.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 6),
+                          itemBuilder: (BuildContext context, int i) {
+                            final Customer customer = _customers[i];
+                            final bool hasBalance =
+                                customer.outstandingBalance > 0;
+                            return Card(
+                              margin: EdgeInsets.zero,
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Row(
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: Text(
+                                            customer.fullName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                           ),
-                                          onPressed: () =>
-                                              _showCustomerSheet(existing: c),
                                         ),
-                                    ],
+                                        if (canEdit)
+                                          IconButton(
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                            tooltip: l10n.commonEdit,
+                                            onPressed: () => _showCustomerSheet(
+                                              existing: customer,
+                                            ),
+                                            icon: const Icon(
+                                              Icons.edit_outlined,
+                                              size: 19,
+                                            ),
+                                          ),
+                                        IconButton(
+                                          visualDensity: VisualDensity.compact,
+                                          tooltip: l10n.custViewProfile,
+                                          onPressed: () =>
+                                              _showProfileSheet(customer),
+                                          icon: const Icon(
+                                            Icons.visibility_outlined,
+                                            size: 19,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      customer.phoneNumber,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                    if (customer.address?.isNotEmpty == true)
+                                      Text(
+                                        customer.address!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall,
+                                      ),
+                                    const SizedBox(height: 5),
+                                    Text(
+                                      '${l10n.custOutstanding}: ${customer.outstandingBalance.toStringAsFixed(2)} $currency',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: hasBalance
+                                                ? Theme.of(context)
+                                                      .colorScheme
+                                                      .error
+                                                : null,
+                                            fontWeight: hasBalance
+                                                ? FontWeight.w700
+                                                : FontWeight.normal,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        )
+                      : SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: DataTable(
+                              columns: <DataColumn>[
+                                DataColumn(label: Text(l10n.usersFullName)),
+                                DataColumn(label: Text(l10n.custPhone)),
+                                DataColumn(label: Text(l10n.custAddress)),
+                                DataColumn(
+                                  label: Text(
+                                    '${l10n.custOutstanding} ($currency)',
                                   ),
                                 ),
+                                DataColumn(label: Text(l10n.commonActions)),
                               ],
-                            );
-                          }).toList(),
+                              rows: _customers.map((Customer c) {
+                                return DataRow(
+                                  cells: <DataCell>[
+                                    DataCell(Text(c.fullName)),
+                                    DataCell(Text(c.phoneNumber)),
+                                    DataCell(Text(c.address ?? '-')),
+                                    DataCell(
+                                      Text(
+                                        c.outstandingBalance.toStringAsFixed(2),
+                                        style: TextStyle(
+                                          fontWeight: c.outstandingBalance > 0
+                                              ? FontWeight.bold
+                                              : FontWeight.normal,
+                                          color: c.outstandingBalance > 0
+                                              ? Theme.of(context)
+                                                    .colorScheme
+                                                    .error
+                                              : null,
+                                        ),
+                                      ),
+                                    ),
+                                    DataCell(
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          IconButton(
+                                            tooltip: l10n.custViewProfile,
+                                            icon: const Icon(
+                                              Icons.visibility_outlined,
+                                              size: 20,
+                                            ),
+                                            onPressed: () =>
+                                                _showProfileSheet(c),
+                                          ),
+                                          if (canEdit)
+                                            IconButton(
+                                              tooltip: l10n.commonEdit,
+                                              icon: const Icon(
+                                                Icons.edit_outlined,
+                                                size: 20,
+                                              ),
+                                              onPressed: () =>
+                                                  _showCustomerSheet(
+                                                    existing: c,
+                                                  ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
+                ),
         ),
       ],
     );

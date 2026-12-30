@@ -260,6 +260,71 @@ class AppLocalizationsTi extends AppLocalizations {
   String get setupStorageFolderInfo => 'መዝገብ Wefcho-MS ኣብቲ ዝመረጽካዮ ቦታ ክፍጠር እዩ።';
 
   @override
+  String get setupStorageAndroidInfo =>
+      'Android ናይ ስራሕ ዳታ ኣብ ዝተሓለወ መዝገብ ኣፕ ይዕቅብ። ቅዳሕ ኣብ ዝመረጽካዮ ቦታ ንምዕቃብ Backup & Restore ተጠቐም።';
+
+  @override
+  String get cleanupTitle => 'ታሪኽ ኣጽርይ';
+
+  @override
+  String get cleanupSubtitle => 'ናይ ቀደም መዝገባት ብምስራዝ ቦታ ዳታ ኣልቅቕ።';
+
+  @override
+  String get cleanupRetention => 'ናይ ቀረባ ግዜ ታሪኽ ኣቐምጥ';
+
+  @override
+  String get cleanupOneMonth => 'ካብ 1 ወርሒ ንላዕሊ';
+
+  @override
+  String get cleanupThreeMonths => 'ካብ 3 ወርሒ ንላዕሊ';
+
+  @override
+  String get cleanupCustomDate => 'ዝተመርጸ ዕለት ምረጽ';
+
+  @override
+  String get cleanupChooseDate => 'ካብዚ ዕለት ንታሕቲ ዘለዉ መዝገባት ስርዝ';
+
+  @override
+  String get cleanupBenefits => 'ጥቕሚ';
+
+  @override
+  String get cleanupBenefitsBody => 'ዓቐን ዳታ ክንክዮን ዝርዝር ታሪኽ ከሕጽሮን ይኽእል።';
+
+  @override
+  String get cleanupRisks => 'ሓደጋታት';
+
+  @override
+  String get cleanupRisksBody =>
+      'ምስራዝ ቀዋሚ እዩ። ታሪኽ ሽያጭ ምጽራይ ዝተኣሳሰሩ ልቓሓትን ክፍሊታትን፣ ዘይተኸፍሉ ተረፋት እውን ይስርዝ። ክፍሊታት ምጽራይ ተረፍ ሽያጭን ልቓሕን እንደገና ይሕስብ። ኣቐዲምካ ክትዕቅቦም ዘድልዩ መዝገባት ኣውጽእ።';
+
+  @override
+  String get cleanupReview => 'ዝስረዙ መዝገባት ርአ';
+
+  @override
+  String get cleanupConfirmTitle => 'ቀዋሚ ምጽራይ ኣረጋግጽ';
+
+  @override
+  String get cleanupAcknowledge => 'እዞም መዝገባት ካብ ኣፕ ክምለሱ ከምዘይክእሉ ተረዲአ።';
+
+  @override
+  String get cleanupDelete => 'ዝተመርጸ ታሪኽ ስርዝ';
+
+  @override
+  String get cleanupNoneSelected => 'ብውሑዱ ሓደ ዓይነት ታሪኽ ምረጽ።';
+
+  @override
+  String get cleanupNoRecords => 'ኣብዚ ዕለት ቅድሚኡ ዝስረዙ መዝገባት ኣይተረኽቡን።';
+
+  @override
+  String get cleanupDone => 'ዝተመርጸ ታሪኽ ተሰሪዙ፣ ዳታቤዝ ድማ ተጸቢቑ።';
+
+  @override
+  String get cleanupSalesDetails => 'ሽያጭ (ዝተኣሳሰሩ ልቓሓትን ክፍሊታትን ይስርዝ)';
+
+  @override
+  String get cleanupAuditLogs => 'መዝገባት ኦዲት';
+
+  @override
   String get setupAdminFullName => 'ምሉእ ስም ኣመሓዳሪ';
 
   @override

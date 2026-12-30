@@ -4,6 +4,7 @@ import 'database_migration.dart';
 import 'migrations/migration_v1.dart';
 import 'migrations/migration_v2.dart';
 import 'migrations/migration_v3.dart';
+import 'migrations/migration_v4.dart';
 
 /// Centralized SQLite database manager using `sqflite_common_ffi`.
 ///
@@ -20,6 +21,7 @@ class AppDatabase {
     MigrationV1(),
     MigrationV2(),
     MigrationV3(),
+    MigrationV4(),
   ];
 
   static int get latestVersion =>
